@@ -1,18 +1,19 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#090b12" />
-<title>MAT CLASH — BJJ & Grappling</title>
+<title>MAT CLASH — JJB & Grappling</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
   const manifest = {
-    name: "Mat Clash — BJJ & Grappling", short_name: "MatClash",
+    name: "Mat Clash — JJB & Grappling", short_name: "MatClash",
     start_url: ".", display: "standalone", background_color: "#090b12", theme_color: "#090b12",
     icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090b12'/><text y='.9em' font-size='78'>🥋</text></svg>", sizes: "192x192", type: "image/svg+xml" }]
   };
@@ -51,8 +52,8 @@
   }
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
   .tab {
-    font-family: var(--head); font-size: 17px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
-    padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-family: var(--head); font-size: 16px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+    padding: 10px 6px; border-radius: 10px; border: none; background: transparent; color: var(--muted); cursor: pointer;
   }
   .tab.active { background: linear-gradient(135deg, rgba(0,210,255,0.22), rgba(255,46,99,0.22)); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -70,7 +71,7 @@
   .cta.primary { background: linear-gradient(135deg, var(--cyan) 0%, #2563eb 50%, var(--magenta) 100%); color: #fff; }
   .cta.secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
 
-  canvas.preview { width: 112px; height: 112px; border-radius: 14px; background: radial-gradient(circle, #1e2642 0%, #090b12 100%); border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0; }
+  canvas.preview { width: 116px; height: 116px; border-radius: 14px; background: radial-gradient(circle, #1e2642 0%, #090b12 100%); border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0; }
   .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   @media (max-width: 520px) { .sliders { grid-template-columns: repeat(2, 1fr); } }
   .stat-card { background: rgba(0,0,0,0.28); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
@@ -81,6 +82,7 @@
   .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
   .roster-item { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
   .roster-item.main { border-color: var(--gold); background: rgba(245, 183, 0, 0.08); }
+  .nogi-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.25); }
 
   .broadcast-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: linear-gradient(180deg, rgba(20,25,42,0.95), rgba(10,12,20,0.95)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; }
   .fighter-hud { display: flex; flex-direction: column; gap: 6px; }
@@ -99,7 +101,7 @@
 
   .stage-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #05070d; }
   canvas#arenaCanvas { width: 100%; height: auto; display: block; }
-  .pos-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(8,10,16,0.78); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.18); padding: 5px 14px; border-radius: 999px; font-family: var(--head); font-size: 15px; font-weight: 700; text-transform: uppercase; }
+  .pos-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(8,10,16,0.78); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.18); padding: 5px 14px; border-radius: 999px; font-family: var(--head); font-size: 15px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
 
   .phase-banner { padding: 12px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: linear-gradient(90deg, rgba(0,210,255,0.15), rgba(37,99,235,0.08)); border: 1px solid rgba(0,210,255,0.35); }
   .phase-banner.defense { background: linear-gradient(90deg, rgba(255,46,99,0.22), rgba(245,183,0,0.12)); border-color: rgba(255,46,99,0.5); }
@@ -111,6 +113,7 @@
   .move-card { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: left; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
   .move-card.sub { border-color: rgba(255,46,99,0.45); background: rgba(255,46,99,0.08); }
   .move-card.def { border-color: rgba(245,183,0,0.45); background: rgba(245,183,0,0.07); }
+  .move-card.rec { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.12); }
   .move-card.counter { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.1); }
   .move-card.illegal { border-style: dashed; border-color: #ff4d4d; }
   .move-card strong { font-family: var(--head); font-size: 17px; font-weight: 700; color: #fff; line-height: 1.1; }
@@ -131,89 +134,89 @@
 
 <div class="app">
   <div class="glass topbar">
-    <div class="brand">MAT CLASH <span style="font-size:13px; font-style:normal; opacity:0.8;">BJJ & GRAPPLING</span></div>
+    <div class="brand">MAT CLASH <span style="font-size:13px; font-style:normal; opacity:0.8;">JJB & GRAPPLING</span></div>
     <div class="pill-row">
-      <span id="userBadge" class="chip-btn" style="border-color:rgba(0,210,255,0.4); color:var(--cyan);">Not Signed In</span>
-      <button class="chip-btn" id="soundBtn" onclick="toggleSound()">Sound: On</button>
-      <button class="chip-btn" id="notifBtn" onclick="enableNotifications()">Alerts</button>
-      <button class="chip-btn hidden" id="logoutBtn" onclick="signOut()">Sign Out</button>
+      <span id="userBadge" class="chip-btn" style="border-color:rgba(0,210,255,0.4); color:var(--cyan);">Non connecté</span>
+      <button class="chip-btn" id="soundBtn" onclick="toggleSound()">Son : Activé</button>
+      <button class="chip-btn" id="notifBtn" onclick="enableNotifications()">Alertes</button>
+      <button class="chip-btn hidden" id="logoutBtn" onclick="signOut()">Déconnexion</button>
     </div>
   </div>
 
-  <!-- 1. ACCOUNT SCREEN -->
+  <!-- 1. CONNEXION -->
   <div id="authScreen" class="glass">
-    <h2 style="font-family:var(--head); font-size:28px; margin:0 0 4px 0; text-transform:uppercase;">Account Login & Registration</h2>
-    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Create your own account to save your fighters online and play against friends—or play offline right away.</p>
+    <h2 style="font-family:var(--head); font-size:28px; margin:0 0 4px 0; text-transform:uppercase;">Connexion & Création de Compte</h2>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Crée ton compte pour sauvegarder tes combattants en ligne et défier tes amis — ou joue tout de suite hors-ligne.</p>
 
     <div class="grid-2">
       <div style="background:rgba(0,0,0,0.28); padding:16px; border-radius:14px; border:1px solid var(--border);">
-        <h3 style="font-family:var(--head); font-size:22px; margin:0 0 8px 0; color:#fff;">ONLINE ACCOUNT</h3>
-        <label>Fighter Nickname (for new accounts)</label>
-        <input type="text" id="authPseudo" placeholder="e.g. AlexBJJ" />
-        <label>Email Address</label>
-        <input type="email" id="authEmail" placeholder="fighter@gym.com" />
-        <label>Password (min. 6 characters)</label>
+        <h3 style="font-family:var(--head); font-size:22px; margin:0 0 8px 0; color:#fff;">COMPTE EN LIGNE</h3>
+        <label>Pseudo de combattant (pour nouveau compte)</label>
+        <input type="text" id="authPseudo" placeholder="ex. AlexJJB" />
+        <label>Adresse e-mail</label>
+        <input type="email" id="authEmail" placeholder="combattant@club.com" />
+        <label>Mot de passe (min. 6 caractères)</label>
         <input type="password" id="authPass" placeholder="••••••••" />
         <div class="grid-2" style="margin-top:12px;">
-          <button class="cta secondary" style="font-size:16px; padding:11px;" onclick="signInEmail()">Sign In</button>
-          <button class="cta primary" style="font-size:16px; padding:11px;" onclick="signUpEmail()">Create Account</button>
+          <button class="cta secondary" style="font-size:16px; padding:11px;" onclick="signInEmail()">Se connecter</button>
+          <button class="cta primary" style="font-size:16px; padding:11px;" onclick="signUpEmail()">Créer un compte</button>
         </div>
         <div id="authStatus" style="font-size:12px; color:var(--gold); margin-top:10px;"></div>
       </div>
 
       <div style="background:rgba(0,0,0,0.28); padding:16px; border-radius:14px; border:1px solid var(--border); display:flex; flex-direction:column; justify-content:space-between;">
         <div>
-          <h3 style="font-family:var(--head); font-size:22px; margin:0 0 6px 0; color:var(--cyan);">OFFLINE QUICK PLAY</h3>
+          <h3 style="font-family:var(--head); font-size:22px; margin:0 0 6px 0; color:var(--cyan);">JEU RAPIDE HORS-LIGNE</h3>
           <p style="font-size:13px; color:var(--muted); line-height:1.5;">
-            Saves on this device only. Fight the Smart AI Bot or play 2P Pass-and-Play with a friend on one phone.
+            Sauvegarde uniquement sur cet appareil. Affronte l'IA intelligente ou joue à 2 avec un ami sur le même téléphone.
           </p>
-          <label>Local Handle</label>
-          <input type="text" id="localHandle" value="MatSpecialist" />
+          <label>Ton pseudo local</label>
+          <input type="text" id="localHandle" value="SpécialisteMat" />
         </div>
-        <button class="cta secondary" style="margin-top:14px;" onclick="enterGuestMode()">Play Offline Now</button>
+        <button class="cta secondary" style="margin-top:14px;" onclick="enterGuestMode()">Jouer Hors-Ligne</button>
       </div>
     </div>
   </div>
 
-  <!-- 2. MAIN HUB -->
+  <!-- 2. MENU PRINCIPAL -->
   <div id="hubScreen" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
     <div class="tabs">
-      <button class="tab active" id="tabPlay" onclick="switchTab('play')">Match Lobby</button>
-      <button class="tab" id="tabCreator" onclick="switchTab('creator')">My Fighter Studio</button>
-      <button class="tab" id="tabOnline" onclick="switchTab('online')">Online Friends</button>
+      <button class="tab active" id="tabPlay" onclick="switchTab('play')">Salon de Match</button>
+      <button class="tab" id="tabCreator" onclick="switchTab('creator')">Studio Combattant</button>
+      <button class="tab" id="tabOnline" onclick="switchTab('online')">Amis en Ligne</button>
     </div>
 
-    <!-- LOBBY -->
+    <!-- SALON -->
     <div id="panePlay" class="glass">
       <div class="grid-2">
         <div>
-          <label>Game Mode</label>
+          <label>Mode de jeu</label>
           <select id="playMode" onchange="toggleAIMenu()">
-            <option value="AI">Solo vs Smart AI Bot</option>
-            <option value="PVP">2P Pass & Play (Local Friends)</option>
+            <option value="AI">Solo contre l'IA intelligente</option>
+            <option value="PVP">2 Joueurs Local (sur 1 téléphone)</option>
           </select>
         </div>
         <div>
-          <label>Ruleset & Arena</label>
+          <label>Règlement & Arène (Gi ou No-Gi)</label>
           <select id="rulesetSelect" onchange="renderLobbyPreviews()">
-            <option value="IBJJF_GI">IBJJF World Championship (Gi)</option>
-            <option value="ADCC_NOGI">ADCC Submission Fighting (No-Gi)</option>
+            <option value="IBJJF_GI">IBJJF Championnat du Monde (Gi / Kimono)</option>
+            <option value="ADCC_NOGI">ADCC Submission Fighting (No-Gi / Grappling)</option>
           </select>
         </div>
       </div>
 
       <div id="aiConfigRow">
-        <label>AI Bot Competence Level</label>
+        <label>Niveau de compétence de l'IA</label>
         <select id="aiDifficulty">
-          <option value="SPAZ">Beginner AI (Unpredictable, risky)</option>
-          <option value="SMART" selected>Competitor AI (Reads attacks & counters)</option>
-          <option value="CHAMP">World Champ AI (High IQ, ruthless)</option>
+          <option value="SPAZ">IA Débutante (Imprévisible, prend des risques)</option>
+          <option value="SMART" selected>IA Compétiteur (Lit tes attaques et contre)</option>
+          <option value="CHAMP">IA Champion du Monde (Haut QI, impitoyable)</option>
         </select>
       </div>
 
       <div class="grid-2" style="margin-top:14px;">
         <div style="background:rgba(0,210,255,0.05); padding:14px; border-radius:14px; border:1px solid rgba(0,210,255,0.28);">
-          <div style="font-family:var(--head); font-size:16px; color:var(--cyan); font-weight:800;">CORNER A — YOU</div>
+          <div style="font-family:var(--head); font-size:16px; color:var(--cyan); font-weight:800;">COIN A — VOUS</div>
           <select id="p1Select" onchange="renderLobbyPreviews()"></select>
           <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
             <canvas id="lobbyPrev0" class="preview" width="160" height="160"></canvas>
@@ -222,7 +225,7 @@
         </div>
 
         <div style="background:rgba(255,46,99,0.05); padding:14px; border-radius:14px; border:1px solid rgba(255,46,99,0.28);">
-          <div style="font-family:var(--head); font-size:16px; color:var(--magenta); font-weight:800;">CORNER B — OPPONENT</div>
+          <div style="font-family:var(--head); font-size:16px; color:var(--magenta); font-weight:800;">COIN B — ADVERSAIRE</div>
           <select id="p2Select" onchange="renderLobbyPreviews()"></select>
           <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
             <canvas id="lobbyPrev1" class="preview" width="160" height="160"></canvas>
@@ -231,114 +234,165 @@
         </div>
       </div>
 
-      <button class="cta primary" style="margin-top:16px;" onclick="startMatch()">Start Match</button>
+      <button class="cta primary" style="margin-top:16px;" onclick="startMatch()">Lancer le Combat</button>
     </div>
 
-    <!-- CHARACTER STUDIO -->
+    <!-- STUDIO COMBATTANT -->
     <div id="paneCreator" class="glass hidden">
       <div class="grid-2">
         <div>
           <div style="display:flex; gap:14px; align-items:center;">
-            <canvas id="studioPrev" class="preview" width="160" height="160"></canvas>
+            <div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+              <canvas id="studioPrev" class="preview" width="160" height="160"></canvas>
+              <button class="chip-btn" id="studioPrevToggle" onclick="toggleStudioPreviewMode()">Aperçu : Gi (Kimono)</button>
+            </div>
             <div style="flex:1;">
-              <h3 style="font-family:var(--head); font-size:24px; margin:0; text-transform:uppercase;">Fighter Studio</h3>
-              <label style="margin-top:6px;">Select Fighter to Edit</label>
-              <select id="editTarget" onchange="loadStudioTarget()"><option value="NEW">+ Create New Fighter</option></select>
+              <h3 style="font-family:var(--head); font-size:24px; margin:0; text-transform:uppercase;">Studio Combattant</h3>
+              <label style="margin-top:6px;">Combattant à modifier</label>
+              <select id="editTarget" onchange="loadStudioTarget()"><option value="NEW">+ Créer un nouveau combattant</option></select>
             </div>
           </div>
 
           <div class="grid-2">
-            <div><label>Name</label><input type="text" id="cName" value="My Grappler" oninput="renderStudioPrev()" /></div>
-            <div><label>Gender</label><select id="cGender" onchange="renderStudioPrev()"><option>Male</option><option>Female</option><option>Non-Binary</option></select></div>
-            <div><label>Skin Tone</label>
+            <div><label>Nom</label><input type="text" id="cName" value="Mon Combattant" oninput="renderStudioPrev()" /></div>
+            <div><label>Genre</label><select id="cGender" onchange="renderStudioPrev()"><option value="Male">Homme</option><option value="Female">Femme</option><option value="Non-Binary">Non-Binaire</option></select></div>
+            <div><label>Couleur de peau</label>
               <select id="cSkin" onchange="renderStudioPrev()">
-                <option value="#fde2c8">Fair</option><option value="#f5c9a6">Light</option>
-                <option value="#e0a97c">Olive / Tan</option><option value="#b87b4c">Golden Brown</option>
-                <option value="#844d25">Rich Brown</option><option value="#4f2c17">Deep Ebony</option>
+                <option value="#fde2c8">Très claire</option><option value="#f5c9a6">Claire</option>
+                <option value="#e0a97c">Mate / Olive</option><option value="#b87b4c">Métissée / Dorée</option>
+                <option value="#844d25">Brune</option><option value="#4f2c17">Ébène</option>
               </select>
             </div>
-            <div><label>Hair Style</label>
+            <div><label>Coiffure</label>
               <select id="cHair" onchange="renderStudioPrev()">
-                <option>Spiky</option><option>Curly / Afro</option><option>Braids</option>
-                <option>Ponytail</option><option>Long</option><option>Buzz</option>
-                <option>Headband</option><option>Bald</option>
+                <option value="Spiky">En pics</option><option value="Curly / Afro">Bouclés / Afro</option>
+                <option value="Braids">Tresses</option><option value="Ponytail">Queue de cheval</option>
+                <option value="Long">Cheveux longs</option><option value="Buzz">Cheveux rasés</option>
+                <option value="Headband">Bandeau</option><option value="Bald">Chauve</option>
               </select>
             </div>
-            <div><label>Facial Hair</label><select id="cBeard" onchange="renderStudioPrev()"><option value="None">Clean Shaven</option><option value="Beard">Full Beard</option></select></div>
-            <div><label>Build / Body Type</label><select id="cBody" onchange="renderStudioPrev()"><option>Lean</option><option selected>Athletic</option><option>Stocky</option><option>Heavy</option></select></div>
-            <div><label>Belt Level</label>
+            <div><label>Pilosité</label><select id="cBeard" onchange="renderStudioPrev()"><option value="None">Rasé de près</option><option value="Beard">Barbe complète</option></select></div>
+            <div><label>Morphologie</label><select id="cBody" onchange="renderStudioPrev()"><option value="Lean">Fin</option><option value="Athletic" selected>Athlétique</option><option value="Stocky">Massif</option><option value="Heavy">Lourd</option></select></div>
+            <div><label>Ceinture</label>
               <select id="cBelt" onchange="autoScaleStudio()">
-                <option>White</option><option>Blue</option><option>Purple</option>
-                <option>Brown</option><option>Black</option><option>Coral</option><option>Red</option>
+                <option value="White">Blanche</option><option value="Blue">Bleue</option><option value="Purple">Violette</option>
+                <option value="Brown">Marron</option><option value="Black">Noire</option><option value="Coral">Corail</option><option value="Red">Rouge</option>
               </select>
             </div>
-            <div><label>Stripes / Degrees</label><input type="number" id="cStripes" min="0" max="6" value="1" onchange="autoScaleStudio()" /></div>
-            <div><label>Weight (kg)</label><input type="number" id="cWeight" min="45" max="145" value="76" onchange="autoScaleStudio()" /></div>
-            <div><label>Experience (Years)</label><input type="number" id="cExp" min="0" max="35" value="2" onchange="autoScaleStudio()" /></div>
-            <div><label>Fighting Style Preference</label>
+            <div><label>Barrettes / Degrés</label><input type="number" id="cStripes" min="0" max="6" value="1" onchange="autoScaleStudio()" /></div>
+            <div><label>Poids (kg)</label><input type="number" id="cWeight" min="45" max="145" value="76" onchange="autoScaleStudio()" /></div>
+            <div><label>Expérience (Années)</label><input type="number" id="cExp" min="0" max="35" value="2" onchange="autoScaleStudio()" /></div>
+            <div><label>Style de combat préféré</label>
               <select id="cPref" onchange="autoScaleStudio()">
-                <option value="BALANCED">All-Rounder</option>
-                <option value="WRESTLER">Wrestling & Takedowns (+8%)</option>
-                <option value="GUARD">Guard & Sweeps (+8%)</option>
-                <option value="PRESSURE">Pressure Passing (+8%)</option>
-                <option value="SPEED">Speed & Berimbolo (+8%)</option>
-                <option value="LEGLOCK">Leglock Specialist (+8%)</option>
-                <option value="SUBHUNTER">Submission Hunter (+8%)</option>
+                <option value="BALANCED">Polyvalent</option>
+                <option value="WRESTLER">Lutte & Projections (+8%)</option>
+                <option value="GUARD">Garde & Balayages (+8%)</option>
+                <option value="PRESSURE">Passage en Pression (+8%)</option>
+                <option value="SPEED">Vitesse & Berimbolo (+8%)</option>
+                <option value="LEGLOCK">Clés de Jambes (+8%)</option>
+                <option value="SUBHUNTER">Chasseur de Soumissions (+8%)</option>
               </select>
             </div>
-            <div><label>Gi / Rashguard Color</label>
+            <div><label>Couleur du Kimono (Gi)</label>
               <select id="cLook" onchange="renderStudioPrev()">
-                <option value="#f1f5f9">White</option><option value="#1d4ed8">Royal Blue</option>
-                <option value="#1e293b">Obsidian Black</option><option value="#db2777">Magenta</option>
-                <option value="#dc2626">Crimson</option><option value="#059669">Emerald</option>
-                <option value="#7c3aed">Purple</option><option value="#d97706">Gold</option>
+                <option value="#f1f5f9">Blanc</option><option value="#1d4ed8">Bleu Royal</option>
+                <option value="#1e293b">Noir</option><option value="#db2777">Rose / Magenta</option>
+                <option value="#dc2626">Rouge</option><option value="#059669">Émeraude</option>
+                <option value="#7c3aed">Violet</option><option value="#d97706">Or</option>
               </select>
+            </div>
+          </div>
+
+          <div class="nogi-box">
+            <div style="font-family:var(--head); font-size:17px; color:var(--cyan); font-weight:700; text-transform:uppercase;">Tenue No-Gi (Grappling / ADCC)</div>
+            <div class="grid-2">
+              <div>
+                <label>Couleur du Rashguard</label>
+                <select id="cNogiTop" onchange="studioShowNoGi(); renderStudioPrev();">
+                  <option value="#1e293b">Noir Carbone</option>
+                  <option value="#0284c7">Bleu Électrique</option>
+                  <option value="#dc2626">Rouge Crimson</option>
+                  <option value="#db2777">Rose / Magenta</option>
+                  <option value="#7c3aed">Violet</option>
+                  <option value="#059669">Vert Émeraude</option>
+                  <option value="#d97706">Or / Noir</option>
+                  <option value="#f1f5f9">Blanc Pur</option>
+                </select>
+              </div>
+              <div>
+                <label>Manches du Rashguard</label>
+                <select id="cNogiSleeve" onchange="studioShowNoGi(); renderStudioPrev();">
+                  <option value="Short">Manches Courtes</option>
+                  <option value="Long">Manches Longues</option>
+                  <option value="Tank">Sans Manches / Débardeur</option>
+                </select>
+              </div>
+              <div>
+                <label>Type de Bas (No-Gi)</label>
+                <select id="cNogiBottom" onchange="studioShowNoGi(); renderStudioPrev();">
+                  <option value="Shorts">Fight Shorts</option>
+                  <option value="Both">Shorts + Spats (Leggings)</option>
+                  <option value="Spats">Spats / Leggings Complets</option>
+                </select>
+              </div>
+              <div>
+                <label>Couleur Shorts / Spats</label>
+                <select id="cNogiBottomColor" onchange="studioShowNoGi(); renderStudioPrev();">
+                  <option value="#111827">Noir</option>
+                  <option value="#1e3a8a">Bleu Marine</option>
+                  <option value="#991b1b">Rouge Sombre</option>
+                  <option value="#581c87">Violet Foncé</option>
+                  <option value="#334155">Gris Anthracite</option>
+                  <option value="#f1f5f9">Blanc</option>
+                  <option value="#be185d">Rose</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
         <div>
-          <label style="margin-top:0;">Fighter Attributes (Auto-Scaled or Fine-Tune)</label>
+          <label style="margin-top:0;">Attributs du Combattant (calculés selon la ceinture ou personnalisables)</label>
           <div class="sliders" id="studioSliders"></div>
 
           <div style="margin-top:14px; display:grid; gap:10px;">
             <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--gold); margin:0;">
-              <input type="checkbox" id="cIsMain" checked style="width:auto;" /> Set as My Personal Main Character
+              <input type="checkbox" id="cIsMain" checked style="width:auto;" /> Définir comme mon combattant principal
             </label>
-            <button class="cta primary" onclick="saveCustomFighter()">Save Fighter</button>
+            <button class="cta primary" onclick="saveCustomFighter()">Sauvegarder le Combattant</button>
           </div>
 
-          <label style="margin-top:16px;">My Saved Roster</label>
+          <label style="margin-top:16px;">Mes Combattants Sauvegardés</label>
           <div id="myRosterList" class="roster-grid"></div>
         </div>
       </div>
     </div>
 
-    <!-- ONLINE MATCHES -->
+    <!-- AMIS EN LIGNE -->
     <div id="paneOnline" class="glass hidden">
-      <h3 style="font-family:var(--head); font-size:24px; margin:0 0 8px 0;">Online Async Friend Matches</h3>
+      <h3 style="font-family:var(--head); font-size:24px; margin:0 0 8px 0;">Matchs en Ligne entre Amis</h3>
       <div id="onlineDisabledNote" style="background:rgba(245,183,0,0.1); border:1px solid rgba(245,183,0,0.4); padding:12px; border-radius:12px; font-size:13px; line-height:1.5;">
-        Sign in with an Online Account (Email + Password) to save fighters in the cloud and challenge friends across different phones!
+        Connecte-toi avec un Compte en Ligne (E-mail + Mot de passe) pour sauvegarder tes combattants dans le cloud et défier tes amis à distance !
       </div>
       <div id="onlineMatchControls" class="hidden" style="margin-top:12px;">
         <div class="grid-2" style="margin-bottom:12px;">
           <div>
-            <label>Choose Your Fighter for Online Match</label>
+            <label>Choisis ton combattant pour ce match</label>
             <select id="onlineFighterSelect"></select>
           </div>
           <div>
-            <label>Ruleset</label>
+            <label>Règlement</label>
             <select id="onlineRulesetSelect">
-              <option value="IBJJF_GI">IBJJF (Gi)</option>
-              <option value="ADCC_NOGI">ADCC (No-Gi)</option>
+              <option value="IBJJF_GI">IBJJF (Gi / Kimono)</option>
+              <option value="ADCC_NOGI">ADCC (No-Gi / Grappling)</option>
             </select>
           </div>
         </div>
         <div class="grid-2">
-          <button class="cta primary" onclick="createOnlineRoom()">Create Friend Challenge Code</button>
+          <button class="cta primary" onclick="createOnlineRoom()">Créer un Code Défi</button>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="joinCodeInput" placeholder="6-char code" style="margin:0; text-transform:uppercase;" />
-            <button class="cta secondary" style="width:auto; padding:0 18px;" onclick="joinOnlineRoom()">Join</button>
+            <input type="text" id="joinCodeInput" placeholder="Code à 6 lettres" style="margin:0; text-transform:uppercase;" />
+            <button class="cta secondary" style="width:auto; padding:0 18px;" onclick="joinOnlineRoom()">Rejoindre</button>
           </div>
         </div>
         <div id="onlineRoomsList" style="margin-top:12px; display:grid; gap:8px;"></div>
@@ -346,11 +400,11 @@
     </div>
   </div>
 
-  <!-- 3. BATTLE ARENA -->
+  <!-- 3. ARÈNE DE COMBAT -->
   <div id="battleScreen" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
     <div class="broadcast-hud">
       <div class="fighter-hud">
-        <div class="fh-top"><span class="fh-name" id="hudName0" style="color:var(--cyan);">P1</span><span class="fh-meta" id="hudMeta0"></span></div>
+        <div class="fh-top"><span class="fh-name" id="hudName0" style="color:var(--cyan);">J1</span><span class="fh-meta" id="hudMeta0"></span></div>
         <div class="stam-bar"><div id="hudStam0" class="stam-val" style="width:100%; background:linear-gradient(90deg,#0284c7,var(--cyan));"></div></div>
         <div class="fh-score" id="hudScore0">0 PTS</div>
       </div>
@@ -359,7 +413,7 @@
         <div class="clock-rule" id="hudPhase">IBJJF GI</div>
       </div>
       <div class="fighter-hud right">
-        <div class="fh-top"><span class="fh-name" id="hudName1" style="color:var(--magenta);">P2</span><span class="fh-meta" id="hudMeta1"></span></div>
+        <div class="fh-top"><span class="fh-name" id="hudName1" style="color:var(--magenta);">J2</span><span class="fh-meta" id="hudMeta1"></span></div>
         <div class="stam-bar"><div id="hudStam1" class="stam-val" style="width:100%; background:linear-gradient(90deg,var(--magenta),#fb7185);"></div></div>
         <div class="fh-score" id="hudScore1">0 PTS</div>
       </div>
@@ -367,37 +421,35 @@
 
     <div class="stage-wrap">
       <canvas id="arenaCanvas" width="960" height="540"></canvas>
-      <div class="pos-pill" id="posOverlay">Standing</div>
+      <div class="pos-pill" id="posOverlay">Debout</div>
     </div>
 
     <div class="glass">
       <div id="clashSummary" class="clash-summary hidden"></div>
       <div id="phaseBanner" class="phase-banner">
         <div>
-          <div class="phase-title" id="phaseTitle">Round 1 — Choose Attack</div>
-          <div class="phase-sub" id="phaseSub">Select your move to initiate the exchange.</div>
+          <div class="phase-title" id="phaseTitle">Round 1 — Choisis une Attaque</div>
+          <div class="phase-sub" id="phaseSub">Sélectionne ta technique pour lancer l'échange.</div>
         </div>
         <span id="phaseBadge" class="move-tag">INITIATIVE</span>
       </div>
       <div id="movesDeck" class="moves-grid"></div>
-      <button id="exitMatchBtn" class="cta primary hidden" style="margin-top:12px;" onclick="exitMatch()">Return to Lobby</button>
+      <button id="exitMatchBtn" class="cta primary hidden" style="margin-top:12px;" onclick="exitMatch()">Retour au Salon</button>
     </div>
 
     <div class="glass">
-      <div style="font-family:var(--head); font-size:16px; font-weight:700; color:var(--muted); margin-bottom:8px; text-transform:uppercase;">Match Exchange Log</div>
+      <div style="font-family:var(--head); font-size:16px; font-weight:700; color:var(--muted); margin-bottom:8px; text-transform:uppercase;">Journal du Combat</div>
       <div id="battleLog" class="log-list"></div>
     </div>
   </div>
 </div>
 
 <script>
-// ==================== SUPABASE CONFIG (PRE-FILLED!) ====================
 const SUPABASE_URL = "https://kljewkcomvzzxngaxaoi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Zlc8Ojk7VGLq_R0FZTUFsw_IhSMtW0O";
 const hasSupabase = SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 20;
 const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-// ==================== SOUND & NOTIFICATIONS ====================
 let soundOn = true, audioCtx = null, notifEnabled = false;
 function playSfx(type) {
   if (!soundOn) return;
@@ -410,45 +462,55 @@ function playSfx(type) {
   else if (type === "score") { o.type="sine"; [523,659,784].forEach((f,i)=>o.frequency.setValueAtTime(f,now+i*0.06)); g.gain.setValueAtTime(0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.26); o.start(now); o.stop(now+0.26); }
   else if (type === "sub") { o.type="sawtooth"; o.frequency.setValueAtTime(280,now); o.frequency.linearRampToValueAtTime(420,now+0.22); g.gain.setValueAtTime(0.1,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.25); o.start(now); o.stop(now+0.25); }
 }
-function toggleSound() { soundOn = !soundOn; document.getElementById("soundBtn").textContent = soundOn ? "Sound: On" : "Sound: Off"; }
+function toggleSound() { soundOn = !soundOn; document.getElementById("soundBtn").textContent = soundOn ? "Son : Activé" : "Son : Coupé"; }
 function enableNotifications() {
-  if (!("Notification" in window)) return showToast("Browser alerts unsupported — using in-app banners");
-  Notification.requestPermission().then(p => { notifEnabled = p === "granted"; showToast(notifEnabled ? "Turn alerts enabled!" : "Using in-app banners"); });
+  if (!("Notification" in window)) return showToast("Alertes navigateur non supportées — bannières actives");
+  Notification.requestPermission().then(p => { notifEnabled = p === "granted"; showToast(notifEnabled ? "Alertes de tour activées !" : "Bannières actives dans l'app"); });
 }
 function showToast(msg) {
   const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
   clearTimeout(t._t); t._t = setTimeout(() => t.style.display = "none", 2600);
 }
 
-// ==================== ROSTER, GENERIC BELTS & PROS ====================
 const BELTS = [
-  { id:"White", color:"#f1f5f9", score:15 }, { id:"Blue", color:"#2563eb", score:35 },
-  { id:"Purple", color:"#7c3aed", score:55 }, { id:"Brown", color:"#854d0e", score:75 },
-  { id:"Black", color:"#18181b", score:95 }, { id:"Coral", color:"#dc2626", score:98 }, { id:"Red", color:"#991b1b", score:100 }
+  { id:"White", label:"Blanche", color:"#f1f5f9", score:15 }, { id:"Blue", label:"Bleue", color:"#2563eb", score:35 },
+  { id:"Purple", label:"Violette", color:"#7c3aed", score:55 }, { id:"Brown", label:"Marron", color:"#854d0e", score:75 },
+  { id:"Black", label:"Noire", color:"#18181b", score:95 }, { id:"Coral", label:"Corail", color:"#dc2626", score:98 }, { id:"Red", label:"Rouge", color:"#991b1b", score:100 }
 ];
-const STAT_KEYS = [["str","Strength"],["sta","Stamina"],["res","Resilience"],["atk","Attack"],["def","Defense"],["press","Pressure"],["pass","Passing"],["leg","Leglocks"],["guard","Guard"]];
+const PREF_LABELS = {
+  BALANCED:"Polyvalent", WRESTLER:"Lutte & Projections", GUARD:"Garde & Balayages",
+  PRESSURE:"Passage Pression", SPEED:"Vitesse & Berimbolo", LEGLOCK:"Clés de Jambes", SUBHUNTER:"Chasseur de Soumissions"
+};
+const POS_LABELS = {
+  STANDING:"Debout", CLOSED_GUARD:"Garde Fermée", OPEN_GUARD:"Garde Ouverte",
+  HALF_GUARD:"Demi-Garde", SIDE_CONTROL:"Contrôle Latéral (100kg)", KNEE_ON_BELLY:"Genou sur le Ventre",
+  MOUNT:"Position Montée", BACK_CONTROL:"Prise de Dos", LEG_ENTANGLEMENT:"Clés de Jambes (Ashi Garami)"
+};
+function beltFr(id) { return (BELTS.find(b=>b.id===id)||BELTS[0]).label; }
+function prefFr(id) { return PREF_LABELS[id] || id; }
+
+const STAT_KEYS = [["str","Force"],["sta","Endurance"],["res","Résilience"],["atk","Attaque"],["def","Défense"],["press","Pression"],["pass","Passage"],["leg","Clés jambes"],["guard","Garde"]];
 
 const FAMOUS = [
-  { id:"g_white", name:"Generic White Belt", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Athletic", belt:"White", stripes:2, weight:76, exp:1, pref:"BALANCED", look:"#f1f5f9", stats:{str:45,sta:50,res:45,atk:35,def:38,press:36,pass:36,leg:25,guard:36} },
-  { id:"g_blue", name:"Generic Blue Belt", gender:"Male", skin:"#e0a97c", hair:"Spiky", beard:"None", body:"Athletic", belt:"Blue", stripes:2, weight:76, exp:3, pref:"BALANCED", look:"#1d4ed8", stats:{str:58,sta:62,res:58,atk:55,def:56,press:55,pass:55,leg:45,guard:58} },
-  { id:"g_purple", name:"Generic Purple Belt", gender:"Male", skin:"#b87b4c", hair:"Buzz", beard:"Beard", body:"Athletic", belt:"Purple", stripes:2, weight:76, exp:5, pref:"GUARD", look:"#7c3aed", stats:{str:68,sta:72,res:70,atk:70,def:70,press:68,pass:72,leg:65,guard:74} },
-  { id:"g_brown", name:"Generic Brown Belt", gender:"Male", skin:"#844d25", hair:"Bald", beard:"Beard", body:"Stocky", belt:"Brown", stripes:2, weight:82, exp:8, pref:"PRESSURE", look:"#1e293b", stats:{str:80,sta:78,res:80,atk:80,def:80,press:84,pass:78,leg:76,guard:78} },
-  { id:"g_black", name:"Generic Black Belt", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:82, exp:12, pref:"BALANCED", look:"#1e293b", stats:{str:86,sta:88,res:88,atk:90,def:90,press:88,pass:89,leg:86,guard:90} },
-  { id:"f_craig", name:"Craig Jones", gender:"Male", skin:"#f5c9a6", hair:"Spiky", beard:"Beard", body:"Athletic", belt:"Black", stripes:2, weight:92, exp:15, pref:"LEGLOCK", look:"#db2777", stats:{str:84,sta:88,res:90,atk:96,def:92,press:80,pass:85,leg:99,guard:94} },
-  { id:"f_lachlan", name:"Lachlan Giles", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Lean", belt:"Black", stripes:3, weight:77, exp:18, pref:"LEGLOCK", look:"#0284c7", stats:{str:74,sta:90,res:92,atk:94,def:95,press:76,pass:86,leg:98,guard:96} },
-  { id:"f_gordon", name:"Gordon Ryan", gender:"Male", skin:"#f5c9a6", hair:"Spiky", beard:"Beard", body:"Heavy", belt:"Black", stripes:2, weight:105, exp:14, pref:"PRESSURE", look:"#1e293b", stats:{str:96,sta:94,res:95,atk:98,def:96,press:99,pass:92,leg:95,guard:93} },
-  { id:"f_tainan", name:"Tainan Dalpra", gender:"Male", skin:"#e0a97c", hair:"Buzz", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:82, exp:14, pref:"GUARD", look:"#f1f5f9", stats:{str:82,sta:94,res:92,atk:96,def:94,press:88,pass:97,leg:82,guard:96} },
-  { id:"f_mica", name:"Mica Galvão", gender:"Male", skin:"#b87b4c", hair:"Spiky", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:77, exp:13, pref:"SUBHUNTER", look:"#059669", stats:{str:84,sta:96,res:91,atk:97,def:91,press:85,pass:95,leg:86,guard:95} },
-  { id:"f_kade", name:"Kade Ruotolo", gender:"Male", skin:"#e0a97c", hair:"Long", beard:"None", body:"Lean", belt:"Black", stripes:1, weight:77, exp:14, pref:"SPEED", look:"#d97706", stats:{str:82,sta:98,res:92,atk:95,def:90,press:83,pass:96,leg:88,guard:91} },
-  { id:"f_ffion", name:"Ffion Davies", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:61, exp:13, pref:"PRESSURE", look:"#dc2626", stats:{str:76,sta:95,res:94,atk:94,def:93,press:93,pass:96,leg:84,guard:91} },
-  { id:"f_gabi", name:"Gabrieli Pessanha", gender:"Female", skin:"#844d25", hair:"Ponytail", beard:"None", body:"Heavy", belt:"Black", stripes:1, weight:95, exp:12, pref:"PRESSURE", look:"#1d4ed8", stats:{str:94,sta:92,res:95,atk:94,def:95,press:99,pass:92,leg:78,guard:90} },
-  { id:"f_clay", name:"Elisabeth Clay", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:72, exp:11, pref:"LEGLOCK", look:"#7c3aed", stats:{str:78,sta:90,res:90,atk:95,def:89,press:80,pass:84,leg:96,guard:94} },
-  { id:"f_mayssa", name:"Mayssa Bastos", gender:"Female", skin:"#e0a97c", hair:"Ponytail", beard:"None", body:"Lean", belt:"Black", stripes:1, weight:49, exp:14, pref:"GUARD", look:"#059669", stats:{str:66,sta:96,res:92,atk:93,def:94,press:75,pass:94,leg:84,guard:98} },
-  { id:"f_adele", name:"Adele Fornarino", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Lean", belt:"Black", stripes:0, weight:58, exp:11, pref:"LEGLOCK", look:"#db2777", stats:{str:74,sta:92,res:90,atk:95,def:90,press:78,pass:88,leg:96,guard:93} }
+  { id:"g_white", name:"Ceinture Blanche Générique", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Athletic", belt:"White", stripes:2, weight:76, exp:1, pref:"BALANCED", look:"#f1f5f9", nogiTop:"#1e293b", nogiSleeve:"Short", nogiBottom:"Shorts", nogiBottomColor:"#111827", stats:{str:45,sta:50,res:45,atk:35,def:38,press:36,pass:36,leg:25,guard:36} },
+  { id:"g_blue", name:"Ceinture Bleue Générique", gender:"Male", skin:"#e0a97c", hair:"Spiky", beard:"None", body:"Athletic", belt:"Blue", stripes:2, weight:76, exp:3, pref:"BALANCED", look:"#1d4ed8", nogiTop:"#0284c7", nogiSleeve:"Short", nogiBottom:"Shorts", nogiBottomColor:"#111827", stats:{str:58,sta:62,res:58,atk:55,def:56,press:55,pass:55,leg:45,guard:58} },
+  { id:"g_purple", name:"Ceinture Violette Générique", gender:"Male", skin:"#b87b4c", hair:"Buzz", beard:"Beard", body:"Athletic", belt:"Purple", stripes:2, weight:76, exp:5, pref:"GUARD", look:"#7c3aed", nogiTop:"#7c3aed", nogiSleeve:"Long", nogiBottom:"Both", nogiBottomColor:"#111827", stats:{str:68,sta:72,res:70,atk:70,def:70,press:68,pass:72,leg:65,guard:74} },
+  { id:"g_brown", name:"Ceinture Marron Générique", gender:"Male", skin:"#844d25", hair:"Bald", beard:"Beard", body:"Stocky", belt:"Brown", stripes:2, weight:82, exp:8, pref:"PRESSURE", look:"#1e293b", nogiTop:"#1e293b", nogiSleeve:"Long", nogiBottom:"Spats", nogiBottomColor:"#334155", stats:{str:80,sta:78,res:80,atk:80,def:80,press:84,pass:78,leg:76,guard:78} },
+  { id:"g_black", name:"Ceinture Noire Générique", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:82, exp:12, pref:"BALANCED", look:"#1e293b", nogiTop:"#1e293b", nogiSleeve:"Long", nogiBottom:"Both", nogiBottomColor:"#111827", stats:{str:86,sta:88,res:88,atk:90,def:90,press:88,pass:89,leg:86,guard:90} },
+  { id:"f_craig", name:"Craig Jones", gender:"Male", skin:"#f5c9a6", hair:"Spiky", beard:"Beard", body:"Athletic", belt:"Black", stripes:2, weight:92, exp:15, pref:"LEGLOCK", look:"#db2777", nogiTop:"#db2777", nogiSleeve:"Long", nogiBottom:"Both", nogiBottomColor:"#581c87", stats:{str:84,sta:88,res:90,atk:96,def:92,press:80,pass:85,leg:99,guard:94} },
+  { id:"f_lachlan", name:"Lachlan Giles", gender:"Male", skin:"#f5c9a6", hair:"Buzz", beard:"None", body:"Lean", belt:"Black", stripes:3, weight:77, exp:18, pref:"LEGLOCK", look:"#0284c7", nogiTop:"#0284c7", nogiSleeve:"Short", nogiBottom:"Spats", nogiBottomColor:"#111827", stats:{str:74,sta:90,res:92,atk:94,def:95,press:76,pass:86,leg:98,guard:96} },
+  { id:"f_gordon", name:"Gordon Ryan", gender:"Male", skin:"#f5c9a6", hair:"Spiky", beard:"Beard", body:"Heavy", belt:"Black", stripes:2, weight:105, exp:14, pref:"PRESSURE", look:"#1e293b", nogiTop:"#1e293b", nogiSleeve:"Long", nogiBottom:"Both", nogiBottomColor:"#111827", stats:{str:96,sta:94,res:95,atk:98,def:96,press:99,pass:92,leg:95,guard:93} },
+  { id:"f_tainan", name:"Tainan Dalpra", gender:"Male", skin:"#e0a97c", hair:"Buzz", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:82, exp:14, pref:"GUARD", look:"#f1f5f9", nogiTop:"#f1f5f9", nogiSleeve:"Short", nogiBottom:"Shorts", nogiBottomColor:"#1e3a8a", stats:{str:82,sta:94,res:92,atk:96,def:94,press:88,pass:97,leg:82,guard:96} },
+  { id:"f_mica", name:"Mica Galvão", gender:"Male", skin:"#b87b4c", hair:"Spiky", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:77, exp:13, pref:"SUBHUNTER", look:"#059669", nogiTop:"#059669", nogiSleeve:"Short", nogiBottom:"Shorts", nogiBottomColor:"#111827", stats:{str:84,sta:96,res:91,atk:97,def:91,press:85,pass:95,leg:86,guard:95} },
+  { id:"f_kade", name:"Kade Ruotolo", gender:"Male", skin:"#e0a97c", hair:"Long", beard:"None", body:"Lean", belt:"Black", stripes:1, weight:77, exp:14, pref:"SPEED", look:"#d97706", nogiTop:"#d97706", nogiSleeve:"Tank", nogiBottom:"Shorts", nogiBottomColor:"#111827", stats:{str:82,sta:98,res:92,atk:95,def:90,press:83,pass:96,leg:88,guard:91} },
+  { id:"f_ffion", name:"Ffion Davies", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:61, exp:13, pref:"PRESSURE", look:"#dc2626", nogiTop:"#dc2626", nogiSleeve:"Short", nogiBottom:"Spats", nogiBottomColor:"#111827", stats:{str:76,sta:95,res:94,atk:94,def:93,press:93,pass:96,leg:84,guard:91} },
+  { id:"f_gabi", name:"Gabrieli Pessanha", gender:"Female", skin:"#844d25", hair:"Ponytail", beard:"None", body:"Heavy", belt:"Black", stripes:1, weight:95, exp:12, pref:"PRESSURE", look:"#1d4ed8", nogiTop:"#0284c7", nogiSleeve:"Short", nogiBottom:"Both", nogiBottomColor:"#1e3a8a", stats:{str:94,sta:92,res:95,atk:94,def:95,press:99,pass:92,leg:78,guard:90} },
+  { id:"f_clay", name:"Elisabeth Clay", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Athletic", belt:"Black", stripes:1, weight:72, exp:11, pref:"LEGLOCK", look:"#7c3aed", nogiTop:"#7c3aed", nogiSleeve:"Long", nogiBottom:"Spats", nogiBottomColor:"#581c87", stats:{str:78,sta:90,res:90,atk:95,def:89,press:80,pass:84,leg:96,guard:94} },
+  { id:"f_mayssa", name:"Mayssa Bastos", gender:"Female", skin:"#e0a97c", hair:"Ponytail", beard:"None", body:"Lean", belt:"Black", stripes:1, weight:49, exp:14, pref:"GUARD", look:"#059669", nogiTop:"#059669", nogiSleeve:"Short", nogiBottom:"Spats", nogiBottomColor:"#111827", stats:{str:66,sta:96,res:92,atk:93,def:94,press:75,pass:94,leg:84,guard:98} },
+  { id:"f_adele", name:"Adele Fornarino", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Lean", belt:"Black", stripes:0, weight:58, exp:11, pref:"LEGLOCK", look:"#db2777", nogiTop:"#db2777", nogiSleeve:"Long", nogiBottom:"Shorts", nogiBottomColor:"#be185d", stats:{str:74,sta:92,res:90,atk:95,def:90,press:78,pass:88,leg:96,guard:93} }
 ];
 
-// ==================== ACCOUNTS & FIGHTER PERSISTENCE ====================
-let currentUser = null, myFighters = [], activeOnlineMatchId = null;
+let currentUser = null, myFighters = [], activeOnlineMatchId = null, studioPreviewGi = true;
 
 async function initAuth() {
   if (sb) {
@@ -460,37 +522,37 @@ async function initAuth() {
 }
 
 async function signInEmail() {
-  if (!sb) return setAuthMsg("Supabase not connected.");
+  if (!sb) return setAuthMsg("Supabase non connecté.");
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPass").value;
-  if (!email || !password) return setAuthMsg("Please enter your email and password.");
-  setAuthMsg("Signing in...");
+  if (!email || !password) return setAuthMsg("Entre ton e-mail et ton mot de passe.");
+  setAuthMsg("Connexion en cours...");
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) setAuthMsg(error.message);
   else await onSignedIn(data.user, true);
 }
 
 async function signUpEmail() {
-  if (!sb) return setAuthMsg("Supabase not connected.");
+  if (!sb) return setAuthMsg("Supabase non connecté.");
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPass").value;
   const pseudo = document.getElementById("authPseudo").value.trim() || email.split("@")[0];
-  if (!email || password.length < 6) return setAuthMsg("Enter a valid email and a password of at least 6 characters.");
-  setAuthMsg("Creating account...");
+  if (!email || password.length < 6) return setAuthMsg("Entre un e-mail valide et un mot de passe d'au moins 6 caractères.");
+  setAuthMsg("Création du compte...");
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: pseudo } } });
   if (error) setAuthMsg(error.message);
   else if (data.session && data.user) await onSignedIn(data.user, true);
-  else setAuthMsg("Account created! Check your email to confirm (or turn OFF 'Confirm email' in Supabase -> Authentication -> Providers -> Email).");
+  else setAuthMsg("Compte créé ! Vérifie tes e-mails pour confirmer (ou désactive 'Confirm email' dans Supabase).");
 }
 
 function enterGuestMode() {
-  const handle = document.getElementById("localHandle").value.trim() || "MatSpecialist";
+  const handle = document.getElementById("localHandle").value.trim() || "SpécialisteMat";
   currentUser = { id:"local_" + handle.toLowerCase(), name:handle, isCloud:false };
   localStorage.setItem("mc_local_user", JSON.stringify(currentUser));
   loadFightersAndEnterHub();
 }
 async function onSignedIn(user, isCloud) {
-  currentUser = { id:user.id, name:user.user_metadata?.full_name || user.email?.split("@")[0] || "Grappler", isCloud };
+  currentUser = { id:user.id, name:user.user_metadata?.full_name || user.email?.split("@")[0] || "Combattant", isCloud };
   await loadFightersAndEnterHub();
 }
 async function signOut() {
@@ -498,7 +560,7 @@ async function signOut() {
   localStorage.removeItem("mc_local_user"); currentUser = null;
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.add("hidden");
   document.getElementById("authScreen").classList.remove("hidden"); document.getElementById("logoutBtn").classList.add("hidden");
-  document.getElementById("userBadge").textContent = "Not Signed In";
+  document.getElementById("userBadge").textContent = "Non connecté";
 }
 function setAuthMsg(m) { document.getElementById("authStatus").textContent = m; }
 
@@ -506,7 +568,7 @@ async function loadFightersAndEnterHub() {
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("hubScreen").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
-  document.getElementById("userBadge").textContent = `${currentUser.isCloud?"Online":"Offline"}: ${currentUser.name}`;
+  document.getElementById("userBadge").textContent = `${currentUser.isCloud?"En ligne":"Hors-ligne"} : ${currentUser.name}`;
 
   if (currentUser.isCloud && sb) {
     const { data } = await sb.from("fighters").select("*").eq("user_id", currentUser.id).order("is_main", { ascending:false });
@@ -521,6 +583,7 @@ async function loadFightersAndEnterHub() {
     myFighters.push({
       id:"c_" + Date.now(), name:currentUser.name, isMain:true, gender:"Male", skin:"#e0a97c", hair:"Spiky",
       beard:"None", body:"Athletic", belt:"Blue", stripes:1, weight:76, exp:3, pref:"BALANCED", look:"#1d4ed8",
+      nogiTop:"#0284c7", nogiSleeve:"Short", nogiBottom:"Shorts", nogiBottomColor:"#111827",
       stats:{ str:58, sta:60, res:56, atk:54, def:56, press:54, pass:55, leg:48, guard:56 }
     });
     await persistFighters();
@@ -533,7 +596,6 @@ async function persistFighters() {
   } else localStorage.setItem("mc_fighters_" + currentUser.id, JSON.stringify(myFighters));
 }
 
-// ==================== STUDIO & LOBBY ====================
 function switchTab(t) {
   ["play","creator","online"].forEach(k => {
     document.getElementById("pane"+k[0].toUpperCase()+k.slice(1)).classList.toggle("hidden", k!==t);
@@ -542,6 +604,15 @@ function switchTab(t) {
   if (t==="creator") renderStudioPrev();
   if (t==="play") renderLobbyPreviews();
   if (t==="online" && currentUser?.isCloud) refreshOnlineRooms();
+}
+function toggleStudioPreviewMode() {
+  studioPreviewGi = !studioPreviewGi;
+  document.getElementById("studioPrevToggle").textContent = studioPreviewGi ? "Aperçu : Gi (Kimono)" : "Aperçu : No-Gi (Grappling)";
+  renderStudioPrev();
+}
+function studioShowNoGi() {
+  studioPreviewGi = false;
+  document.getElementById("studioPrevToggle").textContent = "Aperçu : No-Gi (Grappling)";
 }
 function buildStudioUI() {
   document.getElementById("studioSliders").innerHTML = STAT_KEYS.map(([k,lbl]) => `
@@ -553,17 +624,17 @@ function buildStudioUI() {
   if (main) { document.getElementById("editTarget").value = main.id; loadStudioTarget(); }
 }
 function refreshStudioList() {
-  document.getElementById("editTarget").innerHTML = `<option value="NEW">+ Create New Fighter</option>` +
-    myFighters.map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.name} (${f.belt})</option>`).join("");
+  document.getElementById("editTarget").innerHTML = `<option value="NEW">+ Créer un nouveau combattant</option>` +
+    myFighters.map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.name} (${beltFr(f.belt)})</option>`).join("");
   document.getElementById("myRosterList").innerHTML = myFighters.map(f=>`
     <div class="roster-item ${f.isMain?"main":""}">
-      <div><b>${f.isMain?"★ ":""}${f.name}</b><br><small style="color:var(--muted)">${f.belt} (${f.stripes} stripes) • ${f.weight}kg • ${f.pref}</small></div>
-      <button class="chip-btn" onclick="document.getElementById('editTarget').value='${f.id}'; loadStudioTarget();">Edit</button>
+      <div><b>${f.isMain?"★ ":""}${f.name}</b><br><small style="color:var(--muted)">Ceinture ${beltFr(f.belt)} (${f.stripes} bar.) • ${f.weight}kg • ${prefFr(f.pref)}</small></div>
+      <button class="chip-btn" onclick="document.getElementById('editTarget').value='${f.id}'; loadStudioTarget();">Modifier</button>
     </div>`).join("");
 }
 function loadStudioTarget() {
   const id = document.getElementById("editTarget").value;
-  if (id==="NEW") { document.getElementById("cName").value="New Grappler"; document.getElementById("cIsMain").checked=false; autoScaleStudio(); return; }
+  if (id==="NEW") { document.getElementById("cName").value="Nouveau Combattant"; document.getElementById("cIsMain").checked=false; autoScaleStudio(); return; }
   const f = myFighters.find(x=>x.id===id); if (!f) return;
   document.getElementById("cName").value=f.name; document.getElementById("cGender").value=f.gender;
   document.getElementById("cSkin").value=f.skin; document.getElementById("cHair").value=f.hair;
@@ -571,6 +642,10 @@ function loadStudioTarget() {
   document.getElementById("cBelt").value=f.belt; document.getElementById("cStripes").value=f.stripes;
   document.getElementById("cWeight").value=f.weight; document.getElementById("cExp").value=f.exp;
   document.getElementById("cPref").value=f.pref; document.getElementById("cLook").value=f.look;
+  document.getElementById("cNogiTop").value=f.nogiTop||"#1e293b";
+  document.getElementById("cNogiSleeve").value=f.nogiSleeve||"Short";
+  document.getElementById("cNogiBottom").value=f.nogiBottom||"Shorts";
+  document.getElementById("cNogiBottomColor").value=f.nogiBottomColor||"#111827";
   document.getElementById("cIsMain").checked=!!f.isMain;
   STAT_KEYS.forEach(([k])=>{ document.getElementById(`cstat_${k}`).value=f.stats[k]; document.getElementById(`cval_${k}`).textContent=f.stats[k]; });
   renderStudioPrev();
@@ -592,16 +667,19 @@ async function saveCustomFighter() {
   if (isMain) myFighters.forEach(f=>f.isMain=false);
   const stats = {}; STAT_KEYS.forEach(([k])=>stats[k]=parseInt(document.getElementById(`cstat_${k}`).value));
   const obj = {
-    id: editId==="NEW" ? "c_"+Date.now() : editId, name:document.getElementById("cName").value.trim()||"Grappler",
+    id: editId==="NEW" ? "c_"+Date.now() : editId, name:document.getElementById("cName").value.trim()||"Combattant",
     isMain, gender:document.getElementById("cGender").value, skin:document.getElementById("cSkin").value,
     hair:document.getElementById("cHair").value, beard:document.getElementById("cBeard").value, body:document.getElementById("cBody").value,
     belt:document.getElementById("cBelt").value, stripes:parseInt(document.getElementById("cStripes").value)||0,
     weight:parseInt(document.getElementById("cWeight").value)||76, exp:parseInt(document.getElementById("cExp").value)||0,
-    pref:document.getElementById("cPref").value, look:document.getElementById("cLook").value, stats
+    pref:document.getElementById("cPref").value, look:document.getElementById("cLook").value,
+    nogiTop:document.getElementById("cNogiTop").value, nogiSleeve:document.getElementById("cNogiSleeve").value,
+    nogiBottom:document.getElementById("cNogiBottom").value, nogiBottomColor:document.getElementById("cNogiBottomColor").value,
+    stats
   };
   const i = myFighters.findIndex(f=>f.id===obj.id); if (i>=0) myFighters[i]=obj; else myFighters.push(obj);
   await persistFighters(); refreshStudioList(); document.getElementById("editTarget").value = obj.id;
-  populateLobbySelects(); playSfx("score"); showToast(`Saved ${obj.name}`);
+  populateLobbySelects(); playSfx("score"); showToast(`${obj.name} sauvegardé !`);
 }
 function renderStudioPrev() {
   const c = document.getElementById("studioPrev"); if (!c) return;
@@ -610,15 +688,17 @@ function renderStudioPrev() {
     name:document.getElementById("cName").value, gender:document.getElementById("cGender").value, skin:document.getElementById("cSkin").value,
     hair:document.getElementById("cHair").value, beard:document.getElementById("cBeard").value, body:document.getElementById("cBody").value,
     belt:document.getElementById("cBelt").value, beltColor:(BELTS.find(b=>b.id===document.getElementById("cBelt").value)||BELTS[0]).color,
-    stripes:parseInt(document.getElementById("cStripes").value)||0, look:document.getElementById("cLook").value
+    stripes:parseInt(document.getElementById("cStripes").value)||0, look:document.getElementById("cLook").value,
+    nogiTop:document.getElementById("cNogiTop").value, nogiSleeve:document.getElementById("cNogiSleeve").value,
+    nogiBottom:document.getElementById("cNogiBottom").value, nogiBottomColor:document.getElementById("cNogiBottomColor").value
   };
-  drawSF6Fighter(ctx, 80, 128, f, "STAND", 1, true, 0, 0.85);
+  drawSF6Fighter(ctx, 80, 128, f, "STAND", 1, studioPreviewGi, 0, 0.85);
 }
 
 function toggleAIMenu() { document.getElementById("aiConfigRow").classList.toggle("hidden", document.getElementById("playMode").value!=="AI"); }
 function getAllFighters() { return [...myFighters, ...FAMOUS]; }
 function populateLobbySelects() {
-  const opts = getAllFighters().map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.id.startsWith("c_")?"My Roster: ":f.id.startsWith("g_")?"Generic: ":"Pro: "}${f.name} (${f.belt})</option>`).join("");
+  const opts = getAllFighters().map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.id.startsWith("c_")?"Moi : ":f.id.startsWith("g_")?"Générique : ":"Pro : "}${f.name} (${beltFr(f.belt)})</option>`).join("");
   document.getElementById("p1Select").innerHTML = opts;
   document.getElementById("p2Select").innerHTML = opts;
   document.getElementById("onlineFighterSelect").innerHTML = opts;
@@ -637,11 +717,10 @@ function renderLobbyPreviews() {
     const f = hydrateFighter(all.find(x=>x.id===document.getElementById(`p${i+1}Select`).value)||all[0], i);
     const c = document.getElementById("lobbyPrev"+i), ctx = c.getContext("2d"); ctx.clearRect(0,0,160,160);
     drawSF6Fighter(ctx, 80, 128, f, "STAND", i===0?1:-1, isGi, 0, 0.85);
-    document.getElementById("lobbyInfo"+i).innerHTML = `<strong style="font-size:15px">${f.name}</strong><br>${f.belt} Belt (${f.stripes} stripes)<br>${f.weight}kg • ${f.exp}y exp • ${f.pref}`;
+    document.getElementById("lobbyInfo"+i).innerHTML = `<strong style="font-size:15px">${f.name}</strong><br>Ceinture ${beltFr(f.belt)} (${f.stripes} bar.)<br>${f.weight}kg • ${f.exp} ans • ${prefFr(f.pref)}`;
   });
 }
 
-// ==================== ONLINE ROOMS ====================
 async function createOnlineRoom() {
   if (!sb || !currentUser?.isCloud) return;
   const p1 = hydrateFighter(getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value), 0);
@@ -649,20 +728,20 @@ async function createOnlineRoom() {
   const st = {
     ruleset:document.getElementById("onlineRulesetSelect").value, mode:"ONLINE", fighters:[p1,null], round:1, maxRounds:10,
     attacker:0, phase:"ATTACK", pendingMove:null, position:"STANDING", topPlayer:null, subThreat:null,
-    over:false, winner:null, winMethod:"", lastClash:null, logs:[`Match room ${code} created by ${p1.name}.`]
+    over:false, winner:null, winMethod:"", lastClash:null, logs:[`Salon ${code} créé par ${p1.name}. En attente de l'adversaire !`]
   };
   const { error } = await sb.from("matches").insert({ id:code, host_id:currentUser.id, active_user_id:currentUser.id, state:st });
   if (error) return showToast(error.message);
-  showToast(`Room ${code} created! Share this code with your friend.`); refreshOnlineRooms();
+  showToast(`Code ${code} créé ! Partage-le avec ton ami.`); refreshOnlineRooms();
 }
 async function joinOnlineRoom() {
   const code = document.getElementById("joinCodeInput").value.trim().toUpperCase(); if (!code || !sb) return;
   const { data, error } = await sb.from("matches").select("*").eq("id", code).single();
-  if (error || !data) return showToast("Code not found");
+  if (error || !data) return showToast("Code introuvable !");
   const st = data.state;
   if (!st.fighters[1] && data.host_id !== currentUser.id) {
     const p2 = hydrateFighter(getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value), 1);
-    st.fighters[1] = p2; st.logs.unshift(`${p2.name} entered the arena!`);
+    st.fighters[1] = p2; st.logs.unshift(`${p2.name} monte sur le tatami !`);
     await sb.from("matches").update({ guest_id:currentUser.id, state:st }).eq("id", code);
   }
   openOnlineMatch(code);
@@ -672,14 +751,14 @@ async function refreshOnlineRooms() {
   const { data } = await sb.from("matches").select("*").or(`host_id.eq.${currentUser.id},guest_id.eq.${currentUser.id}`).order("updated_at",{ascending:false}).limit(10);
   document.getElementById("onlineRoomsList").innerHTML = (data||[]).map(m => {
     const st = m.state, myTurn = m.active_user_id === currentUser.id && !st.over;
-    return `<div class="roster-item"><div><b>[${m.id}] ${st.fighters[0]?.name} vs ${st.fighters[1]?.name||"Waiting..."}</b><br>
-      <small style="color:${myTurn?'var(--lime)':'var(--muted)'}">${st.over?'Completed':myTurn?'Your Turn!':'Waiting for opponent'}</small></div>
-      <button class="chip-btn" onclick="openOnlineMatch('${m.id}')">Open</button></div>`;
-  }).join("") || "<small style='color:var(--muted)'>No active rooms.</small>";
+    return `<div class="roster-item"><div><b>[${m.id}] ${st.fighters[0]?.name} vs ${st.fighters[1]?.name||"En attente..."}</b><br>
+      <small style="color:${myTurn?'var(--lime)':'var(--muted)'}">${st.over?'Terminé':myTurn?'À TOI DE JOUER !':"Tour de l'adversaire"}</small></div>
+      <button class="chip-btn" onclick="openOnlineMatch('${m.id}')">Ouvrir</button></div>`;
+  }).join("") || "<small style='color:var(--muted)'>Aucun match en cours.</small>";
 }
 async function openOnlineMatch(code) {
   const { data } = await sb.from("matches").select("*").eq("id", code).single();
-  if (!data || !data.state.fighters[1]) return showToast("Waiting for opponent to join room " + code);
+  if (!data || !data.state.fighters[1]) return showToast("En attente que ton ami rejoigne le code " + code);
   activeOnlineMatchId = code; game = data.state; game._hostId = data.host_id; game._guestId = data.guest_id;
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.remove("hidden");
   renderLogs(); renderBattleUI();
@@ -689,13 +768,12 @@ async function openOnlineMatch(code) {
     const myIdx = currentUser.id === game._hostId ? 0 : 1;
     const activeTurnIdx = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker);
     if (!game.over && activeTurnIdx === myIdx) {
-      playSfx("score"); showToast("Opponent responded — Your Turn!");
-      if (notifEnabled) new Notification("Mat Clash — Your Turn!", { body: game.lastClash || "Respond on the mat!" });
+      playSfx("score"); showToast("Ton adversaire a joué — À toi !");
+      if (notifEnabled) new Notification("Mat Clash — À toi de jouer !", { body: game.lastClash || "Réponds sur le tatami !" });
     }
   }).subscribe();
 }
 
-// ==================== ACTION -> REACTION COMBAT ENGINE ====================
 let game = null, animTick = 0, shakeTimer = 0, paintSplashes = [], callouts = [];
 function clamp(v, min, max) { return Math.max(min, Math.min(max, Math.round(v))); }
 
@@ -712,8 +790,8 @@ function startMatch() {
   };
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.remove("hidden");
   paintSplashes = []; callouts = [];
-  addLog(`Match Start: ${f0.name} vs ${f1.name} (${game.ruleset==="IBJJF_GI"?"IBJJF Gi":"ADCC No-Gi"})`);
-  triggerSplash("CLASH!", "#00d2ff", 480, 220); renderBattleUI();
+  addLog(`Début du combat : ${f0.name} vs ${f1.name} (${game.ruleset==="IBJJF_GI"?"IBJJF Gi":"ADCC No-Gi"})`);
+  triggerSplash("COMBAT !", "#00d2ff", 480, 220); renderBattleUI();
 }
 function exitMatch() {
   if (sb && activeOnlineMatchId) sb.removeAllChannels();
@@ -725,127 +803,142 @@ function exitMatch() {
 function getAttackChoices() {
   const f = game.fighters[game.attacker], isTop = game.topPlayer === game.attacker, pos = game.position, isGi = game.ruleset === "IBJJF_GI";
   if (game.subThreat) return [
-    { id:"SUB_FINISH", cat:"SUB", label:`Tighten ${game.subThreat.name}`, desc:"Go for the tapout finish!", cost:18, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"SUB_SWITCH", cat:"ATK", label:"Switch to Second Attack", desc:"Chain into Armbar / Back-Take", cost:16, stat:"pass", tags:["SPEED"] }
+    { id:"SUB_FINISH", cat:"SUB", catLbl:"SOUMISSION", label:`Serrer : ${game.subThreat.name}`, desc:"Tenter de finaliser le tapout !", cost:18, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"SUB_SWITCH", cat:"ATK", catLbl:"TRANSITION", label:"Enchaîner sur une 2e attaque", desc:"Transition Clé de bras / Dos", cost:16, stat:"pass", tags:["SPEED"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Maintenir & Souffler (+20 End.)", desc:"Relâcher un peu pour récupérer", cost:-20, stat:"res", tags:[] }
   ];
   if (pos === "STANDING") return [
-    { id:"BLAST_DOUBLE", cat:"TAKE", label:"Blast Double Leg", desc:"2 pts (4 ADCC clean)", cost:18, stat:"str", tags:["WRESTLER"] },
-    { id:"SINGLE_LEG", cat:"TAKE", label:"Snatch Single Leg", desc:"High-percentage takedown", cost:15, stat:"str", tags:["WRESTLER"] },
-    { id:"UCHI_MATA", cat:"TAKE", label:"Judo Uchi Mata Throw", desc:"Big throw to Side Control!", cost:20, stat:"pass", tags:["WRESTLER","SPEED"] },
-    { id:"SNAP_DOWN", cat:"ATK", label:"Snap Down -> Front Headlock", desc:"Setup choke or go-behind", cost:14, stat:"press", tags:["WRESTLER","SUBHUNTER"] },
-    { id:"COLLAR_DRAG", cat:"TAKE", label:isGi?"Collar Drag":"Arm Drag", desc:"Off-balance to Back or Sweep", cost:15, stat:"pass", tags:["SPEED","GUARD"] },
-    { id:"IMANARI", cat:"LEG", label:"Imanari Roll", desc:"Dive into Leg Entanglement", cost:22, stat:"leg", tags:["LEGLOCK"] },
-    { id:"FLYING_ARM", cat:"SUB", label:"Flying Armbar / Triangle", desc:"High-risk airborne sub!", cost:24, stat:"atk", illegalGi:isGi&&f.belt==="White", tags:["SUBHUNTER"] },
-    { id:"PULL_GUARD", cat:"SETUP", label:"Pull Guard", desc:(!isGi&&game.round>game.maxRounds/2)?"Costs -1 pt in ADCC":"Enter Guard safely", cost:7, stat:"guard", tags:["GUARD"] }
+    { id:"BLAST_DOUBLE", cat:"TAKE", catLbl:"PROJECTION", label:"Double Leg Explosif", desc:"2 pts (4 pts ADCC si passage net)", cost:18, stat:"str", tags:["WRESTLER"] },
+    { id:"SINGLE_LEG", cat:"TAKE", catLbl:"PROJECTION", label:"Single Leg", desc:"Amenée au sol classique", cost:15, stat:"str", tags:["WRESTLER"] },
+    { id:"UCHI_MATA", cat:"TAKE", catLbl:"JUDO", label:"Uchi Mata (Projection Judo)", desc:"Grosse projection vers 100kg !", cost:20, stat:"pass", tags:["WRESTLER","SPEED"] },
+    { id:"SNAP_DOWN", cat:"ATK", catLbl:"LUTTE", label:"Snap Down -> Headlock", desc:"Force la tête au sol pour étrangler", cost:14, stat:"press", tags:["WRESTLER","SUBHUNTER"] },
+    { id:"COLLAR_DRAG", cat:"TAKE", catLbl:"DÉSÉQUILIBRE", label:isGi?"Tirage de Col (Collar Drag)":"Arm Drag", desc:"Déséquilibre vers le dos", cost:15, stat:"pass", tags:["SPEED","GUARD"] },
+    { id:"IMANARI", cat:"LEG", catLbl:"JAMBES", label:"Imanari Roll", desc:"Plongeon en clé de jambe", cost:22, stat:"leg", tags:["LEGLOCK"] },
+    { id:"FLYING_ARM", cat:"SUB", catLbl:"SOUMISSION", label:"Clé de Bras / Triangle Volant", desc:"Soumission aérienne risquée !", cost:24, stat:"atk", illegalGi:isGi&&f.belt==="White", tags:["SUBHUNTER"] },
+    { id:"PULL_GUARD", cat:"SETUP", catLbl:"GARDE", label:"Tirer la Garde", desc:(!isGi&&game.round>game.maxRounds/2)?"Coûte -1 pt en ADCC !":"Entrer en Garde Fermée", cost:7, stat:"guard", tags:["GUARD"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Gérer la Distance (+22 End.)", desc:"Casser les grips et récupérer", cost:-22, stat:"res", tags:[] }
   ];
   if (pos === "CLOSED_GUARD" || pos === "OPEN_GUARD") return isTop ? [
-    { id:"BODY_LOCK", cat:"PASS", label:"Body Lock Smash Pass", desc:"3 pts Guard Pass", cost:18, stat:"press", tags:["PRESSURE"] },
-    { id:"TOREANDO", cat:"PASS", label:"Toreando Speed Pass", desc:"3 pts Outside Pass", cost:16, stat:"pass", tags:["SPEED"] },
-    { id:"KNEE_CUT", cat:"PASS", label:"Knee Cut Slice Pass", desc:"3 pts sharp pressure pass", cost:16, stat:"press", tags:["PRESSURE","SPEED"] },
-    { id:"OVER_UNDER", cat:"PASS", label:"Over-Under Stack Pass", desc:"Heavy grinding pass", cost:19, stat:"press", tags:["PRESSURE"] },
-    { id:"DROP_LEG", cat:"LEG", label:"Drop for Leglock", desc:"Enter Ashi Garami", cost:19, stat:"leg", tags:["LEGLOCK"] },
-    { id:"POSTURE_REC", cat:"SETUP", label:"Break Grips & Recover", desc:"Recover +16 Stamina", cost:-16, stat:"def", tags:[] }
+    { id:"BODY_LOCK", cat:"PASS", catLbl:"PASSAGE", label:"Passage Body Lock (Pression)", desc:"3 pts Passage de Garde", cost:18, stat:"press", tags:["PRESSURE"] },
+    { id:"TOREANDO", cat:"PASS", catLbl:"PASSAGE", label:"Passage Toreando (Vitesse)", desc:"3 pts Passage extérieur", cost:16, stat:"pass", tags:["SPEED"] },
+    { id:"KNEE_CUT", cat:"PASS", catLbl:"PASSAGE", label:"Passage Knee Cut", desc:"3 pts passage tranchant", cost:16, stat:"press", tags:["PRESSURE","SPEED"] },
+    { id:"OVER_UNDER", cat:"PASS", catLbl:"PASSAGE", label:"Passage Over-Under", desc:"Passage lourd en pression", cost:19, stat:"press", tags:["PRESSURE"] },
+    { id:"DROP_LEG", cat:"LEG", catLbl:"JAMBES", label:"Descendre en Clé de Jambe", desc:"Entrer en Ashi Garami", cost:19, stat:"leg", tags:["LEGLOCK"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Posture & Souffler (+22 End.)", desc:"Casser les grips et récupérer", cost:-22, stat:"def", tags:[] }
   ] : [
-    { id:"SCISSOR_SWEEP", cat:"SWEEP", label:"Scissor / Hip Bump Sweep", desc:"2 pts Sweep to Top", cost:15, stat:"guard", tags:["GUARD"] },
-    { id:"FLOWER_SWEEP", cat:"SWEEP", label:"Pendulum / Flower Sweep", desc:"Clean sweep to Mount!", cost:18, stat:"guard", tags:["GUARD"] },
-    { id:"BERIMBOLO", cat:"PASS", label:"Berimbolo!", desc:"Invert straight to Back Control", cost:23, stat:"pass", tags:["SPEED","GUARD"] },
-    { id:"TRIANGLE", cat:"SUB", label:"Triangle Choke", desc:"Lock Triangle Threat", cost:19, stat:"atk", tags:["SUBHUNTER","GUARD"] },
-    { id:"OMOPLATA", cat:"SUB", label:"Omoplata Shoulder Lock", desc:"Sweep or Submission Threat", cost:18, stat:"guard", tags:["GUARD","SUBHUNTER"] },
-    { id:"KIMURA_GUARD", cat:"SUB", label:"Kimura Sweep / Trap", desc:"Dual sweep & sub threat", cost:17, stat:"str", tags:["SUBHUNTER"] },
-    { id:"LEG_ENTRY", cat:"LEG", label:"K-Guard / Ashi Entry", desc:"Enter Leg Entanglement", cost:18, stat:"leg", tags:["LEGLOCK"] }
+    { id:"SCISSOR_SWEEP", cat:"SWEEP", catLbl:"BALAYAGE", label:"Balayage Ciseaux / Hip Bump", desc:"2 pts Balayage vers le haut", cost:15, stat:"guard", tags:["GUARD"] },
+    { id:"FLOWER_SWEEP", cat:"SWEEP", catLbl:"BALAYAGE", label:"Balayage Pendule / Fleur", desc:"Balayage net vers la Montée !", cost:18, stat:"guard", tags:["GUARD"] },
+    { id:"BERIMBOLO", cat:"PASS", catLbl:"INVERSION", label:"Berimbolo !", desc:"Inversion directe vers le Dos", cost:23, stat:"pass", tags:["SPEED","GUARD"] },
+    { id:"TRIANGLE", cat:"SUB", catLbl:"SOUMISSION", label:"Étranglement en Triangle", desc:"Verrouiller un Triangle", cost:19, stat:"atk", tags:["SUBHUNTER","GUARD"] },
+    { id:"OMOPLATA", cat:"SUB", catLbl:"SOUMISSION", label:"Omoplata", desc:"Clé d'épaule ou renversement", cost:18, stat:"guard", tags:["GUARD","SUBHUNTER"] },
+    { id:"KIMURA_GUARD", cat:"SUB", catLbl:"SOUMISSION", label:"Kimura depuis la Garde", desc:"Piège balayage + soumission", cost:17, stat:"str", tags:["SUBHUNTER"] },
+    { id:"LEG_ENTRY", cat:"LEG", catLbl:"JAMBES", label:"Entrée K-Guard / Ashi", desc:"Attaquer les jambes", cost:18, stat:"leg", tags:["LEGLOCK"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Fermer la Garde & Souffler (+22 End.)", desc:"Se reposer en garde fermée", cost:-22, stat:"res", tags:[] }
   ];
   if (pos === "HALF_GUARD") return isTop ? [
-    { id:"CROSSFACE", cat:"PASS", label:"Crossface Smash Pass", desc:"3 pts to Side/Mount", cost:18, stat:"press", tags:["PRESSURE"] },
-    { id:"FLOAT_PASS", cat:"PASS", label:"Tripod Float Pass", desc:"3 pts athletic pass", cost:17, stat:"pass", tags:["SPEED"] },
-    { id:"KIMURA_TOP", cat:"SUB", label:"Top Kimura Trap", desc:"Lock Kimura / Back-Take", cost:19, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"DARCE_TOP", cat:"SUB", label:"Top Darce Choke", desc:"Catch the underhook choke", cost:20, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"BACKSTEP_LEG", cat:"LEG", label:"Backstep to Saddle", desc:"Enter Leg Entanglement", cost:18, stat:"leg", tags:["LEGLOCK"] }
+    { id:"CROSSFACE", cat:"PASS", catLbl:"PASSAGE", label:"Passage Crossface Pression", desc:"3 pts vers 100kg / Montée", cost:18, stat:"press", tags:["PRESSURE"] },
+    { id:"FLOAT_PASS", cat:"PASS", catLbl:"PASSAGE", label:"Passage Tripod / Float", desc:"3 pts passage agile", cost:17, stat:"pass", tags:["SPEED"] },
+    { id:"KIMURA_TOP", cat:"SUB", catLbl:"SOUMISSION", label:"Piège Kimura (Top)", desc:"Kimura ou Prise de dos", cost:19, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"DARCE_TOP", cat:"SUB", catLbl:"SOUMISSION", label:"Darce Choke (Top)", desc:"Étranglement sur l'underhook", cost:20, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"BACKSTEP_LEG", cat:"LEG", catLbl:"JAMBES", label:"Backstep vers Saddle", desc:"Entrer en clé de jambe", cost:18, stat:"leg", tags:["LEGLOCK"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Pression Lourde & Souffler (+20 End.)", desc:"Stabiliser et récupérer", cost:-20, stat:"press", tags:[] }
   ] : [
-    { id:"COYOTE", cat:"SWEEP", label:"Coyote Dogfight Sweep", desc:"2 pts wrestle-up sweep", cost:17, stat:"guard", tags:["GUARD","WRESTLER"] },
-    { id:"DEEP_HALF", cat:"SWEEP", label:"Deep Half Waiter Sweep", desc:"Sneaky reversal to Top", cost:18, stat:"guard", tags:["GUARD"] },
-    { id:"JOHN_WAYNE", cat:"SWEEP", label:"Knee Lever Sweep", desc:"Low-energy reversal", cost:14, stat:"guard", tags:["GUARD"] },
-    { id:"DARCE_BOT", cat:"SUB", label:"Guillotine / Darce Scramble", desc:"Counter choke threat", cost:21, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"CALF_SLICER", cat:"LEG", label:"Truck -> Calf Slicer", desc:"Painful slicer lock!", cost:22, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
-    { id:"FRAME_REC", cat:"SETUP", label:"Knee Shield & Breathe", desc:"Recover +15 Stamina", cost:-15, stat:"def", tags:[] }
+    { id:"COYOTE", cat:"SWEEP", catLbl:"BALAYAGE", label:"Balayage Coyote / Dogfight", desc:"2 pts en lutte depuis demi-garde", cost:17, stat:"guard", tags:["GUARD","WRESTLER"] },
+    { id:"DEEP_HALF", cat:"SWEEP", catLbl:"BALAYAGE", label:"Deep Half Waiter Sweep", desc:"Renversement par dessous", cost:18, stat:"guard", tags:["GUARD"] },
+    { id:"JOHN_WAYNE", cat:"SWEEP", catLbl:"BALAYAGE", label:"Balayage John Wayne", desc:"Levier de genou économique", cost:14, stat:"guard", tags:["GUARD"] },
+    { id:"DARCE_BOT", cat:"SUB", catLbl:"SOUMISSION", label:"Guillotine / Darce en Scramble", desc:"Contre-étranglement", cost:21, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"CALF_SLICER", cat:"LEG", catLbl:"JAMBES", label:"Truck -> Calf Slicer", desc:"Compression du mollet !", cost:22, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
+    { id:"FRAME_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Knee Shield & Souffler (+22 End.)", desc:"Récupérer de l'endurance", cost:-22, stat:"def", tags:[] }
   ];
   if (pos === "SIDE_CONTROL" || pos === "KNEE_ON_BELLY") return isTop ? [
-    { id:"KOB", cat:"ATK", label:"Pop Knee on Belly", desc:"2 pts pressure", cost:12, stat:"press", tags:["PRESSURE"] },
-    { id:"MOUNT_UP", cat:"ATK", label:"Step Over to Mount", desc:isGi?"4 pts Mount":"2 pts Mount", cost:16, stat:"press", tags:["PRESSURE"] },
-    { id:"CHAIR_SIT", cat:"ATK", label:"Gift Wrap -> Take Back", desc:"Advance to Back Control", cost:18, stat:"pass", tags:["SPEED","PRESSURE"] },
-    { id:"VON_FLUE", cat:"SUB", label:"Arm-Triangle / Von Flue", desc:"Crushing choke!", cost:19, stat:"press", tags:["PRESSURE","SUBHUNTER"] },
-    { id:"KIMURA_SIDE", cat:"SUB", label:"North-South Kimura", desc:"Lock shoulder submission", cost:19, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"NS_CHOKE", cat:"SUB", label:"North-South Choke", desc:"Deep neck choke", cost:20, stat:"press", tags:["SUBHUNTER"] }
+    { id:"KOB", cat:"ATK", catLbl:"CONTRÔLE", label:"Genou sur le Ventre", desc:"2 pts de pression", cost:12, stat:"press", tags:["PRESSURE"] },
+    { id:"MOUNT_UP", cat:"ATK", catLbl:"CONTRÔLE", label:"Passer en Position Montée", desc:isGi?"4 pts Montée":"2 pts Montée", cost:16, stat:"press", tags:["PRESSURE"] },
+    { id:"CHAIR_SIT", cat:"ATK", catLbl:"CONTRÔLE", label:"Gift Wrap -> Prise de Dos", desc:"Prendre le dos", cost:18, stat:"pass", tags:["SPEED","PRESSURE"] },
+    { id:"VON_FLUE", cat:"SUB", catLbl:"SOUMISSION", label:"Bras-Tête / Von Flue", desc:"Étranglement compressif !", cost:19, stat:"press", tags:["PRESSURE","SUBHUNTER"] },
+    { id:"KIMURA_SIDE", cat:"SUB", catLbl:"SOUMISSION", label:"Kimura Nord-Sud", desc:"Clé d'épaule", cost:19, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"NS_CHOKE", cat:"SUB", catLbl:"SOUMISSION", label:"Étranglement Nord-Sud", desc:"Étranglement profond", cost:20, stat:"press", tags:["SUBHUNTER"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Rester Lourd en 100kg (+20 End.)", desc:"Contrôler et souffler", cost:-20, stat:"press", tags:[] }
   ] : [
-    { id:"BUGGY", cat:"SUB", label:"Buggy Choke!", desc:"Sneaky bottom side choke!", cost:24, stat:"guard", tags:["SUBHUNTER","GUARD"] },
-    { id:"SHRIMP", cat:"ESC", label:"Shrimp & Re-Guard", desc:"Recover Closed Guard", cost:15, stat:"def", tags:["GUARD"] },
-    { id:"UNDERHOOK_ESC", cat:"ESC", label:"Underhook to Dogfight", desc:"Come up to Half Guard/Top", cost:18, stat:"str", tags:["WRESTLER"] },
-    { id:"GHOST", cat:"ESC", label:"Ghost Escape", desc:"Scramble back to feet", cost:20, stat:"pass", tags:["SPEED"] },
-    { id:"TREX_REC", cat:"SETUP", label:"T-Rex Frames (+Sta)", desc:"Protect & +15 Stamina", cost:-15, stat:"res", tags:[] }
+    { id:"BUGGY", cat:"SUB", catLbl:"SOUMISSION", label:"Buggy Choke !", desc:"Étranglement surprise par dessous !", cost:24, stat:"guard", tags:["SUBHUNTER","GUARD"] },
+    { id:"SHRIMP", cat:"ESC", catLbl:"SORTIE", label:"Langouste & Re-Garde", desc:"Récupérer la Garde Fermée", cost:15, stat:"def", tags:["GUARD"] },
+    { id:"UNDERHOOK_ESC", cat:"ESC", catLbl:"SORTIE", label:"Underhook vers Dogfight", desc:"Remonter en Demi-Garde / Top", cost:18, stat:"str", tags:["WRESTLER"] },
+    { id:"GHOST", cat:"ESC", catLbl:"SORTIE", label:"Ghost Escape", desc:"Sortir debout en scramble", cost:20, stat:"pass", tags:["SPEED"] },
+    { id:"TREX_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Bras en T-Rex & Souffler (+22 End.)", desc:"Se protéger & récupérer", cost:-22, stat:"res", tags:[] }
   ];
   if (pos === "MOUNT" || pos === "BACK_CONTROL") return isTop ? [
-    { id:"FINISH_SUB", cat:"SUB", label:pos==="MOUNT"?"Mounted Armbar / Cross Choke":"RNC / Bow & Arrow", desc:"High-finish submission!", cost:20, stat:"atk", tags:["SUBHUNTER"] },
-    { id:"EZEKIEL", cat:"SUB", label:pos==="MOUNT"?"Ezekiel / Kata Gatame":"Short Choke / Neck Crank", desc:"Tight smothering sub", cost:18, stat:"press", tags:["PRESSURE","SUBHUNTER"] },
-    { id:"TWISTER", cat:"SUB", label:"The Twister!", desc:"Spine lock (ADCC Legal / Gi=DQ!)", cost:22, stat:"atk", illegalGi:isGi, tags:["SUBHUNTER"] },
-    { id:"CONTROL_ADV", cat:"ATK", label:pos==="MOUNT"?"Take the Back":"Body Triangle Squeeze", desc:pos==="MOUNT"?"Transition to Back":"Drain foe stamina", cost:14, stat:"press", tags:["PRESSURE"] }
+    { id:"FINISH_SUB", cat:"SUB", catLbl:"SOUMISSION", label:pos==="MOUNT"?"Clé de Bras / Étranglement Croisé":"Étranglement Arrière / Bow & Arrow", desc:"Soumission haute finition !", cost:20, stat:"atk", tags:["SUBHUNTER"] },
+    { id:"EZEKIEL", cat:"SUB", catLbl:"SOUMISSION", label:pos==="MOUNT"?"Étranglement Ezekiel":"Short Choke / Neck Crank", desc:"Étranglement étouffant", cost:18, stat:"press", tags:["PRESSURE","SUBHUNTER"] },
+    { id:"TWISTER", cat:"SUB", catLbl:"SOUMISSION", label:"Le Twister !", desc:"Clé vertébrale (Légal ADCC / Gi = DQ !)", cost:22, stat:"atk", illegalGi:isGi, tags:["SUBHUNTER"] },
+    { id:"CONTROL_ADV", cat:"ATK", catLbl:"CONTRÔLE", label:pos==="MOUNT"?"Prendre le Dos":"Serrer le Triangle de Corps", desc:pos==="MOUNT"?"Transition vers le Dos":"Vider son endurance", cost:14, stat:"press", tags:["PRESSURE"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Maintenir la Position (+20 End.)", desc:"Rester connecté et souffler", cost:-20, stat:"res", tags:[] }
   ] : [
-    { id:"UPA", cat:"ESC", label:"Upa Bridge & Roll", desc:"Flip into Top Guard", cost:19, stat:"str", tags:["WRESTLER"] },
-    { id:"ELBOW_ESC", cat:"ESC", label:"Elbow-Knee Escape", desc:"Slip out to Half Guard", cost:16, stat:"def", tags:["GUARD"] },
-    { id:"PEEL_HOOKS", cat:"ESC", label:"Peel Hooks & Back to Mat", desc:"Escape Back Control", cost:18, stat:"def", tags:[] },
-    { id:"NECK_REC", cat:"SETUP", label:"2-on-1 Hand Fight (+Sta)", desc:"Protect neck & +14 Stamina", cost:-14, stat:"res", tags:[] }
+    { id:"UPA", cat:"ESC", catLbl:"SORTIE", label:"Pontage Upa & Renversement", desc:"Retourner en Garde Top !", cost:19, stat:"str", tags:["WRESTLER"] },
+    { id:"ELBOW_ESC", cat:"ESC", catLbl:"SORTIE", label:"Sortie Coude-Genou", desc:"Glisser vers la Demi-Garde", cost:16, stat:"def", tags:["GUARD"] },
+    { id:"PEEL_HOOKS", cat:"ESC", catLbl:"SORTIE", label:"Enlever les Crochets & Dos au Sol", desc:"Sortir de la prise de dos", cost:18, stat:"def", tags:[] },
+    { id:"NECK_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Défense du cou & Souffler (+22 End.)", desc:"Protéger le cou et récupérer", cost:-22, stat:"res", tags:[] }
   ];
   return [
-    { id:"INSIDE_HH", cat:"LEG", label:"Inside Heel Hook", desc:"Lethal ADCC sub (Gi=DQ!)", cost:20, stat:"leg", illegalGi:isGi, tags:["LEGLOCK"] },
-    { id:"OUTSIDE_HH", cat:"LEG", label:"Outside Heel Hook", desc:"Fast outside rotation (Gi=DQ!)", cost:19, stat:"leg", illegalGi:isGi, tags:["LEGLOCK"] },
-    { id:"ANKLE_LOCK", cat:"LEG", label:"Straight Ankle Lock", desc:"Legal in Gi & No-Gi!", cost:16, stat:"leg", tags:["LEGLOCK"] },
-    { id:"TOE_HOLD", cat:"LEG", label:"Estima / Toe Hold", desc:"Gi < Brown = DQ!", cost:18, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
-    { id:"KNEEBAR", cat:"LEG", label:"Kneebar", desc:"Hyperextension lock (Gi < Brown=DQ!)", cost:19, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
-    { id:"CRAB_RIDE", cat:"PASS", label:"50/50 Berimbolo to Back", desc:"Climb to Back Control", cost:22, stat:"pass", tags:["SPEED"] }
+    { id:"INSIDE_HH", cat:"LEG", catLbl:"JAMBES", label:"Clé de Talon Intérieure", desc:"Mortelle en ADCC (Gi = DQ !)", cost:20, stat:"leg", illegalGi:isGi, tags:["LEGLOCK"] },
+    { id:"OUTSIDE_HH", cat:"LEG", catLbl:"JAMBES", label:"Clé de Talon Extérieure", desc:"Rotation rapide (Gi = DQ !)", cost:19, stat:"leg", illegalGi:isGi, tags:["LEGLOCK"] },
+    { id:"ANKLE_LOCK", cat:"LEG", catLbl:"JAMBES", label:"Clé de Cheville Droite", desc:"Légale en Gi & No-Gi !", cost:16, stat:"leg", tags:["LEGLOCK"] },
+    { id:"TOE_HOLD", cat:"LEG", catLbl:"JAMBES", label:"Estima / Toe Hold", desc:"Gi < Marron = DQ !", cost:18, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
+    { id:"KNEEBAR", cat:"LEG", catLbl:"JAMBES", label:"Clé de Genou (Kneebar)", desc:"Gi < Marron = DQ !", cost:19, stat:"leg", illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt), tags:["LEGLOCK"] },
+    { id:"CRAB_RIDE", cat:"PASS", catLbl:"DOS", label:"Berimbolo 50/50 vers le Dos", desc:"Grimper vers la Prise de Dos", cost:22, stat:"pass", tags:["SPEED"] },
+    { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Verrouiller la Jambe & Souffler (+20 End.)", desc:"Temporiser en 50/50", cost:-20, stat:"res", tags:[] }
   ];
 }
 
 function getDefenseResponses(atkMove) {
   if (atkMove.cost < 0) return [
-    { id:"R_PRESS", label:"Pressure & Deny Space", desc:"Stop them from resting!", stat:"press", synergyCats:["SETUP"], bonus:0.15, cost:10 },
-    { id:"R_TIMING", label:"Time an Explosive Blitz", desc:"Surprise attack while they reset", stat:"pass", synergyCats:["SETUP"], bonus:0.10, cost:18 },
-    { id:"R_MATCH", label:"Match Pace (+Sta)", desc:"Also recover +12 Stamina", stat:"res", synergyCats:[], bonus:0.05, cost:-12 }
+    { id:"R_PRESS", label:"Mettre la Pression", desc:"L'empêcher de récupérer !", stat:"press", synergyCats:["SETUP"], bonus:0.15, cost:10 },
+    { id:"R_TIMING", label:"Attaque Éclair sur le Reset", desc:"Profiter de sa pause", stat:"pass", synergyCats:["SETUP"], bonus:0.10, cost:18 },
+    { id:"R_MATCH", label:"Souffler Aussi (+16 End.)", desc:"Récupère +16 Endurance", stat:"res", synergyCats:[], bonus:0.05, cost:-16 }
   ];
+  const baseSafeRec = { id:"R_BREATHE", label:"Défense Économique & Souffle (+15 End.)", desc:"Encaisser pour reprendre son souffle", stat:"res", synergyCats:[], bonus:0.04, cost:-15 };
+
   if (atkMove.cat === "TAKE") return [
-    { id:"R_SPRAWL", label:"Sprawl & Front Headlock", desc:"Best counter vs Wrestling shots!", stat:"def", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.18, cost:14 },
-    { id:"R_WHIZZER", label:"Whizzer & Hip Defense", desc:"Counters Judo throws & Drags!", stat:"str", synergyIds:["UCHI_MATA","COLLAR_DRAG"], bonus:0.18, cost:14 },
-    { id:"R_GUILLOTINE", label:"Counter Guillotine Jump!", desc:"High-risk counter sub!", stat:"atk", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.08, cost:20, counterSub:"Guillotine Choke" },
-    { id:"R_PULL", label:"Accept & Pull Closed Guard", desc:"Safe fallback, avoids bad slam", stat:"guard", synergyCats:["TAKE"], bonus:0.10, cost:8 }
+    { id:"R_SPRAWL", label:"Sprawl & Front Headlock", desc:"Contre idéal contre la lutte !", stat:"def", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.18, cost:14 },
+    { id:"R_WHIZZER", label:"Whizzer & Défense de Hanches", desc:"Contre Judo & Arm/Collar Drag !", stat:"str", synergyIds:["UCHI_MATA","COLLAR_DRAG"], bonus:0.18, cost:14 },
+    { id:"R_GUILLOTINE", label:"Sauter en Guillotine !", desc:"Contre-soumission risquée !", stat:"atk", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.08, cost:20, counterSub:"Guillotine" },
+    { id:"R_PULL", label:"Accepter & Tirer la Garde", desc:"Repli sûr en Garde Fermée", stat:"guard", synergyCats:["TAKE"], bonus:0.10, cost:8 },
+    baseSafeRec
   ];
   if (atkMove.cat === "PASS") return [
-    { id:"R_FRAME", label:"Knee Shield & Hip Frames", desc:"Best defense vs Pressure Passes!", stat:"def", synergyIds:["BODY_LOCK","KNEE_CUT","OVER_UNDER","CROSSFACE"], bonus:0.18, cost:13 },
-    { id:"R_LASSO", label:"Lasso / Spider Recoil", desc:"Stops Speed & Toreando passes!", stat:"guard", synergyIds:["TOREANDO","FLOAT_PASS","BERIMBOLO","CRAB_RIDE"], bonus:0.18, cost:14 },
-    { id:"R_SWEEP_CNT", label:"Counter Sweep Reversal!", desc:"Turn their pass into your Sweep!", stat:"guard", synergyCats:["PASS"], bonus:0.07, cost:19, counterSweep:true },
-    { id:"R_BUGGY_TRP", label:"Bait -> Buggy / Loop Choke!", desc:"Risky submission counter", stat:"atk", synergyCats:["PASS"], bonus:0.02, cost:22, counterSub:"Counter Choke" }
+    { id:"R_FRAME", label:"Knee Shield & Cadres", desc:"Meilleure défense vs Pression !", stat:"def", synergyIds:["BODY_LOCK","KNEE_CUT","OVER_UNDER","CROSSFACE"], bonus:0.18, cost:13 },
+    { id:"R_LASSO", label:"Garde Lasso / Spider", desc:"Stoppe les passages rapides !", stat:"guard", synergyIds:["TOREANDO","FLOAT_PASS","BERIMBOLO","CRAB_RIDE"], bonus:0.18, cost:14 },
+    { id:"R_SWEEP_CNT", label:"Contrer par un Balayage !", desc:"Transformer son passage en balayage", stat:"guard", synergyCats:["PASS"], bonus:0.07, cost:19, counterSweep:true },
+    { id:"R_BUGGY_TRP", label:"Piéger -> Buggy / Loop Choke !", desc:"Contre-soumission risquée", stat:"atk", synergyCats:["PASS"], bonus:0.02, cost:22, counterSub:"Étranglement en Contre" },
+    baseSafeRec
   ];
   if (atkMove.cat === "SWEEP") return [
-    { id:"R_BASE", label:"Wide Base & Smash", desc:"Shut down sweeps with weight", stat:"press", synergyCats:["SWEEP"], bonus:0.16, cost:13 },
-    { id:"R_BACKSTEP", label:"Backstep / Float Counter", desc:"Counters Berimbolo & Deep Half!", stat:"pass", synergyIds:["BERIMBOLO","DEEP_HALF","FLOWER_SWEEP"], bonus:0.18, cost:15 },
-    { id:"R_LEG_CNT", label:"Dive for Counter Leglock!", desc:"Aggressive leg counter!", stat:"leg", synergyCats:["SWEEP"], bonus:0.05, cost:20, counterLeg:true }
+    { id:"R_BASE", label:"Base Large & Écraser", desc:"Bloquer le balayage par le poids", stat:"press", synergyCats:["SWEEP"], bonus:0.16, cost:13 },
+    { id:"R_BACKSTEP", label:"Contre Backstep / Float", desc:"Stoppe Berimbolo & Deep Half !", stat:"pass", synergyIds:["BERIMBOLO","DEEP_HALF","FLOWER_SWEEP"], bonus:0.18, cost:15 },
+    { id:"R_LEG_CNT", label:"Plonger en Clé de Jambe !", desc:"Contre agressif sur les jambes !", stat:"leg", synergyCats:["SWEEP"], bonus:0.05, cost:20, counterLeg:true },
+    baseSafeRec
   ];
   if (atkMove.cat === "LEG") return [
-    { id:"R_HIDE_HEEL", label:"Hide Heel & Clear Knee Line", desc:"Best survival vs Heel Hooks!", stat:"def", synergyIds:["INSIDE_HH","OUTSIDE_HH","IMANARI"], bonus:0.20, cost:16 },
-    { id:"R_BOOT", label:"Put the Boot On & Stand", desc:"Counters Ankle Locks & Toe Holds!", stat:"str", synergyIds:["ANKLE_LOCK","TOE_HOLD","KNEEBAR","CALF_SLICER"], bonus:0.18, cost:14 },
-    { id:"R_5050_CNT", label:"Counter Footlock Race!", desc:"Shoot back with your own leglock!", stat:"leg", synergyCats:["LEG"], bonus:0.06, cost:20, counterLeg:true }
+    { id:"R_HIDE_HEEL", label:"Cacher le Talon & Libérer le Genou", desc:"Survie clé face aux Clés de Talon !", stat:"def", synergyIds:["INSIDE_HH","OUTSIDE_HH","IMANARI"], bonus:0.20, cost:16 },
+    { id:"R_BOOT", label:"Faire la Botte & Se Lever", desc:"Contre Clés de Cheville & Toe Hold !", stat:"str", synergyIds:["ANKLE_LOCK","TOE_HOLD","KNEEBAR","CALF_SLICER"], bonus:0.18, cost:14 },
+    { id:"R_5050_CNT", label:"Course à la Clé de Jambe !", desc:"Répliquer avec ta propre clé !", stat:"leg", synergyCats:["LEG"], bonus:0.06, cost:20, counterLeg:true },
+    baseSafeRec
   ];
   if (atkMove.cat === "SUB") return [
-    { id:"R_TECH_ESC", label:"Posture / Hand-Fight Escape", desc:"Disciplined technical defense", stat:"def", synergyCats:["SUB"], bonus:0.16, cost:14 },
-    { id:"R_HITCH", label:"Hitchhiker / Stack Defense", desc:"Counters Armbars & Triangles!", stat:"pass", synergyIds:["TRIANGLE","FLYING_ARM","FINISH_SUB","OMOPLATA"], bonus:0.18, cost:16 },
-    { id:"R_EXPLODE", label:"Explosive Bridge Scramble", desc:"Costs heavy stamina to reverse!", stat:"str", synergyCats:["SUB"], bonus:0.10, cost:26, counterSweep:true },
-    { id:"R_STALL", label:"Tighten & Survive Round", desc:"Minimal stamina, protect neck/arm", stat:"res", synergyCats:["SUB"], bonus:0.14, cost:7 }
+    { id:"R_TECH_ESC", label:"Posture & Contrôle des Mains", desc:"Défense technique propre", stat:"def", synergyCats:["SUB"], bonus:0.16, cost:14 },
+    { id:"R_HITCH", label:"Défense Hitchhiker / Stack", desc:"Contre Clés de Bras & Triangles !", stat:"pass", synergyIds:["TRIANGLE","FLYING_ARM","FINISH_SUB","OMOPLATA"], bonus:0.18, cost:16 },
+    { id:"R_EXPLODE", label:"Pontage Explosif / Scramble", desc:"Coûte beaucoup d'endurance pour inverser !", stat:"str", synergyCats:["SUB"], bonus:0.10, cost:26, counterSweep:true },
+    { id:"R_STALL", label:"Verrouiller & Souffler (+12 End.)", desc:"Protéger le cou/bras & récupérer", stat:"res", synergyCats:["SUB"], bonus:0.10, cost:-12 }
   ];
   return [
-    { id:"R_SHUTDOWN", label:"Heavy Crossface & Base", desc:"Pin them and deny escape", stat:"press", synergyCats:["ESC","ATK"], bonus:0.16, cost:14 },
-    { id:"R_TRANSITION", label:"Stay One Step Ahead", desc:"Float & follow their hips", stat:"pass", synergyCats:["ESC","ATK"], bonus:0.14, cost:15 },
-    { id:"R_COUNTER_SUB", label:"Snatch Counter Submission!", desc:"Punish reckless escape!", stat:"atk", synergyCats:["ESC"], bonus:0.08, cost:20, counterSub:"Counter Submission" }
+    { id:"R_SHUTDOWN", label:"Crossface Lourd & Base", desc:"L'écraser et bloquer sa sortie", stat:"press", synergyCats:["ESC","ATK"], bonus:0.16, cost:14 },
+    { id:"R_TRANSITION", label:"Garder un Temps d'Avance", desc:"Flotter et suivre ses hanches", stat:"pass", synergyCats:["ESC","ATK"], bonus:0.14, cost:15 },
+    { id:"R_COUNTER_SUB", label:"Prendre une Soumission en Contre !", desc:"Punir une sortie imprudente !", stat:"atk", synergyCats:["ESC"], bonus:0.08, cost:20, counterSub:"Soumission en Contre" },
+    baseSafeRec
   ];
 }
 
 function chooseAIAttack() {
   const ai = game.fighters[game.attacker], moves = getAttackChoices();
+  if (ai.stamina <= 0) return moves.find(m => m.cost < 0) || moves[0];
   if (game.aiLevel === "SPAZ") return moves[Math.floor(Math.random()*moves.length)];
   const pool = moves.filter(m => !m.illegalGi);
   if (ai.stamina < 25) { const rec = pool.find(m=>m.cost<0); if (rec && Math.random()<0.8) return rec; }
@@ -861,11 +954,12 @@ function chooseAIAttack() {
 
 function chooseAIDefense(atkMove) {
   const ai = game.fighters[1-game.attacker], resps = getDefenseResponses(atkMove);
+  if (ai.stamina <= 0) return resps.find(r => r.cost < 0) || resps[0];
   if (game.aiLevel === "SPAZ") return resps[Math.floor(Math.random()*resps.length)];
   const scored = resps.map(r => {
     const syn = (r.synergyIds?.includes(atkMove.id) || r.synergyCats?.includes(atkMove.cat)) ? r.bonus*100 : 0;
     let s = ai.stats[r.stat] + (game.aiLevel==="CHAMP" ? syn*1.3 : syn*0.8);
-    if (ai.stamina < 25 && r.cost > 18) s -= 25;
+    if (ai.stamina < 25 && r.cost > 15) s -= 30;
     s += (Math.random()-0.5)*(game.aiLevel==="CHAMP"?6:20);
     return { r, s };
   }).sort((a,b)=>b.s-a.s);
@@ -873,19 +967,20 @@ function chooseAIDefense(atkMove) {
 }
 
 function computeClashProb(att, def, atkMove, defResp) {
-  const stamA = att.stamina < 30 ? 0.72 : 1.0, stamD = def.stamina < 30 ? 0.72 : 1.0;
+  const stamA = att.stamina <= 0 ? 0.55 : (att.stamina < 25 ? 0.74 : 1.0);
+  const stamD = def.stamina <= 0 ? 0.55 : (def.stamina < 25 ? 0.74 : 1.0);
   const wDiff = (att.weight - def.weight) * 0.24;
   const prefBonus = atkMove.tags?.includes(att.pref) ? 0.08 : 0;
   const defSynergy = (defResp.synergyIds?.includes(atkMove.id) || defResp.synergyCats?.includes(atkMove.cat)) ? defResp.bonus : 0;
   const compA = (att.stats[atkMove.stat]*0.50 + att.beltScore*0.30 + att.exp*1.1 + wDiff) * stamA;
   const compD = (def.stats[defResp.stat]*0.50 + def.beltScore*0.30 + def.exp*1.1) * stamD;
   const raw = 1 / (1 + Math.exp(-(compA - compD)/18)) + prefBonus - defSynergy;
-  return { pAtt: Math.min(0.94, Math.max(0.05, raw)), defSynergy, prefBonus };
+  return { pAtt: Math.min(0.95, Math.max(0.05, raw)), defSynergy, prefBonus };
 }
 
 function awardPts(pIdx, pts, reason) {
-  if (game.ruleset === "ADCC_NOGI" && game.round <= game.maxRounds/2) return `${game.fighters[pIdx].name} earns ${reason} (0 pts in ADCC 1st Half)`;
-  game.fighters[pIdx].points += pts; return `+${pts} pts to ${game.fighters[pIdx].name} (${reason})`;
+  if (game.ruleset === "ADCC_NOGI" && game.round <= game.maxRounds/2) return `${game.fighters[pIdx].name} réussit : ${reason} (0 pt en 1re mi-temps ADCC)`;
+  game.fighters[pIdx].points += pts; return `+${pts} pts pour ${game.fighters[pIdx].name} (${reason})`;
 }
 
 async function submitAttack(move) {
@@ -894,15 +989,15 @@ async function submitAttack(move) {
   att.stamina = clamp(att.stamina - move.cost, 0, 100);
   if (move.illegalGi) {
     playSfx("sub"); shakeTimer = 14; const def = game.fighters[1-game.attacker];
-    game.lastClash = `Illegal Gi Foul: ${att.name} used ${move.label} -> Disqualification!`;
-    addLog(game.lastClash); triggerSplash("DQ! ILLEGAL", "#ff2e63", 480, 220);
+    game.lastClash = `Faute grave IBJJF : ${att.name} a tenté "${move.label}" -> Disqualification !`;
+    addLog(game.lastClash); triggerSplash("DQ ! ILLÉGAL", "#ff2e63", 480, 220);
     await endMatch(def.idx, `Disqualification (${move.label})`); return;
   }
   if (move.id === "PULL_GUARD") {
     playSfx("impact"); game.position = "CLOSED_GUARD"; game.topPlayer = 1 - game.attacker;
-    let note = `${att.name} pulls Closed Guard.`;
-    if (game.ruleset === "ADCC_NOGI" && game.round > game.maxRounds/2) { att.points -= 1; note += " (-1 pt ADCC Guard Pull)"; }
-    game.lastClash = note; addLog(note); triggerSplash("GUARD PULL", "#00d2ff", 480, 230);
+    let note = `${att.name} tire la Garde Fermée.`;
+    if (game.ruleset === "ADCC_NOGI" && game.round > game.maxRounds/2) { att.points -= 1; note += " (-1 pt Tirage de Garde ADCC)"; }
+    game.lastClash = note; addLog(note); triggerSplash("TIRAGE GARDE", "#00d2ff", 480, 230);
     await finishRoundExchange(); return;
   }
   game.pendingMove = move; game.phase = "DEFEND"; playSfx("select");
@@ -910,7 +1005,7 @@ async function submitAttack(move) {
   const defIdx = 1 - game.attacker;
   if (game.mode === "AI" && defIdx === 1) {
     setTimeout(() => { if (game && !game.over && game.phase==="DEFEND") submitDefense(chooseAIDefense(move)); }, 700);
-  } else if (game.mode === "PVP") showToast(`${game.fighters[defIdx].name}: Respond to ${move.label}!`);
+  } else if (game.mode === "PVP") showToast(`${game.fighters[defIdx].name} : Réponds à "${move.label}" !`);
 }
 
 async function submitDefense(resp) {
@@ -918,52 +1013,54 @@ async function submitDefense(resp) {
   const att = game.fighters[game.attacker], def = game.fighters[1-game.attacker], atk = game.pendingMove;
   def.stamina = clamp(def.stamina - resp.cost, 0, 100);
   const { pAtt, defSynergy } = computeClashProb(att, def, atk, resp), roll = Math.random(), attWins = roll < pAtt;
-  const pctA = Math.round(pAtt*100), pctD = 100 - pctA, readNote = defSynergy > 0 ? ` (Counter Read -${Math.round(defSynergy*100)}%)` : "";
+  const pctA = Math.round(pAtt*100), pctD = 100 - pctA, readNote = defSynergy > 0 ? ` (Lecture contre -${Math.round(defSynergy*100)}%)` : "";
+  const gassedSubBoost = def.stamina <= 5 ? 0.85 : 0.45;
   let summary = "";
 
   if (attWins) {
-    playSfx("score"); shakeTimer = 10; const upset = pAtt <= 0.18 ? " MIRACLE UPSET!" : "";
-    triggerSplash(upset ? "UPSET!" : atk.label.toUpperCase(), upset ? "#f5b700" : "#00d2ff", att.idx===0?380:580, 210);
-    if (atk.id === "SUB_FINISH" || (atk.cat === "SUB" && roll < pAtt * 0.45 && game.position !== "STANDING")) {
+    playSfx("score"); shakeTimer = 10; const upset = pAtt <= 0.18 ? " EXPLOIT INATTENDU !" : "";
+    triggerSplash(upset ? "EXPLOIT !" : atk.label.toUpperCase(), upset ? "#f5b700" : "#00d2ff", att.idx===0?380:580, 210);
+    if (atk.id === "SUB_FINISH" || (atk.cat === "SUB" && roll < pAtt * gassedSubBoost && game.position !== "STANDING")) {
       playSfx("sub"); shakeTimer = 18;
-      summary = `${att.name} wins (${pctA}% vs ${pctD}%${readNote})${upset}: ${atk.label} breaks ${def.name}'s ${resp.label} for the TAPOUT!`;
-      game.lastClash = summary; addLog(summary); await endMatch(att.idx, `Submission (${atk.label})`); return;
+      const fatigueTxt = def.stamina <= 5 ? " (épuisé !)" : "";
+      summary = `${att.name} l'emporte (${pctA}% vs ${pctD}%${readNote})${upset} : ${atk.label} brise "${resp.label}" de ${def.name}${fatigueTxt} -> ABANDON !`;
+      game.lastClash = summary; addLog(summary); await endMatch(att.idx, `Soumission (${atk.label}${fatigueTxt})`); return;
     } else if (atk.cat === "SUB" || atk.id === "SNAP_DOWN") {
       playSfx("sub"); game.subThreat = { attacker: att.idx, name: atk.label };
-      summary = `${att.name} locks ${atk.label} despite ${def.name}'s ${resp.label} (${pctA}% vs ${pctD}%${readNote})!${upset}`;
+      summary = `${att.name} verrouille "${atk.label}" malgré "${resp.label}" de ${def.name} (${pctA}% vs ${pctD}%${readNote}) !${upset}`;
     } else if (atk.cat === "TAKE") {
       const clean = roll < pAtt*0.35; game.position = clean ? "SIDE_CONTROL" : "HALF_GUARD"; game.topPlayer = att.idx;
-      summary = `${att.name} lands ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, (!game.ruleset.includes("IBJJF")&&clean)?4:2, "Takedown")}.`;
+      summary = `${att.name} réussit ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, (!game.ruleset.includes("IBJJF")&&clean)?4:2, "Projection")}.`;
     } else if (atk.cat === "PASS") {
-      if (atk.id === "BERIMBOLO" || atk.id === "CRAB_RIDE") { game.position = "BACK_CONTROL"; game.topPlayer = att.idx; summary = `${att.name} hits ${atk.label} — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:3, "Back Control")}.`; }
-      else { game.position = "SIDE_CONTROL"; game.topPlayer = att.idx; summary = `${att.name} passes with ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, 3, "Guard Pass")}.`; }
+      if (atk.id === "BERIMBOLO" || atk.id === "CRAB_RIDE") { game.position = "BACK_CONTROL"; game.topPlayer = att.idx; summary = `${att.name} réussit ${atk.label} — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:3, "Prise de Dos")}.`; }
+      else { game.position = "SIDE_CONTROL"; game.topPlayer = att.idx; summary = `${att.name} passe la garde avec ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, 3, "Passage de Garde")}.`; }
     } else if (atk.cat === "SWEEP") {
       game.position = atk.id==="FLOWER_SWEEP" ? "MOUNT" : "OPEN_GUARD"; game.topPlayer = att.idx;
-      summary = `${att.name} sweeps via ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, 2, "Sweep")}.`;
+      summary = `${att.name} balaye avec ${atk.label} (${pctA}% vs ${pctD}%)${upset} — ${awardPts(att.idx, 2, "Balayage")}.`;
     } else if (atk.cat === "LEG") {
       if (game.position === "LEG_ENTANGLEMENT") {
-        playSfx("sub"); shakeTimer = 18; summary = `${att.name} finishes ${atk.label} (${pctA}% vs ${pctD}%)${upset}!`;
-        game.lastClash = summary; addLog(summary); await endMatch(att.idx, `Submission (${atk.label})`); return;
-      } else { game.position = "LEG_ENTANGLEMENT"; summary = `${att.name} enters Leg Entanglement with ${atk.label} (${pctA}% vs ${pctD}%)${upset}!`; }
-    } else if (atk.id === "KOB") { game.position = "KNEE_ON_BELLY"; summary = `${att.name} pops Knee on Belly — ${awardPts(att.idx, 2, "Knee on Belly")}.`; }
-    else if (atk.id === "MOUNT_UP") { game.position = "MOUNT"; summary = `${att.name} mounts — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:2, "Mount")}.`; }
-    else if (atk.id === "CHAIR_SIT" || (atk.id === "CONTROL_ADV" && game.position === "MOUNT")) { game.position = "BACK_CONTROL"; summary = `${att.name} takes Back — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:3, "Back Control")}.`; }
+        playSfx("sub"); shakeTimer = 18; summary = `${att.name} finalise ${atk.label} (${pctA}% vs ${pctD}%)${upset} -> ABANDON !`;
+        game.lastClash = summary; addLog(summary); await endMatch(att.idx, `Soumission (${atk.label})`); return;
+      } else { game.position = "LEG_ENTANGLEMENT"; summary = `${att.name} attaque les jambes avec ${atk.label} (${pctA}% vs ${pctD}%)${upset} !`; }
+    } else if (atk.id === "KOB") { game.position = "KNEE_ON_BELLY"; summary = `${att.name} place le Genou sur le Ventre — ${awardPts(att.idx, 2, "Genou sur le Ventre")}.`; }
+    else if (atk.id === "MOUNT_UP") { game.position = "MOUNT"; summary = `${att.name} passe en Montée — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:2, "Position Montée")}.`; }
+    else if (atk.id === "CHAIR_SIT" || (atk.id === "CONTROL_ADV" && game.position === "MOUNT")) { game.position = "BACK_CONTROL"; summary = `${att.name} prend le Dos — ${awardPts(att.idx, game.ruleset==="IBJJF_GI"?4:3, "Prise de Dos")}.`; }
     else if (atk.cat === "ESC") {
       game.subThreat = null;
-      if (atk.id === "UPA" || atk.id === "UNDERHOOK_ESC") { game.position = "HALF_GUARD"; game.topPlayer = att.idx; summary = `${att.name} reverses — ${awardPts(att.idx, 2, "Reversal")}.`; }
-      else if (atk.id === "GHOST") { game.position = "STANDING"; game.topPlayer = null; summary = `${att.name} hits Ghost Escape to Standing!`; }
-      else { game.position = "CLOSED_GUARD"; summary = `${att.name} recovers Guard via ${atk.label}.`; }
-    } else summary = `${att.name} controls pace with ${atk.label} (${pctA}% vs ${pctD}%).`;
+      if (atk.id === "UPA" || atk.id === "UNDERHOOK_ESC") { game.position = "HALF_GUARD"; game.topPlayer = att.idx; summary = `${att.name} renverse — ${awardPts(att.idx, 2, "Renversement")}.`; }
+      else if (atk.id === "GHOST") { game.position = "STANDING"; game.topPlayer = null; summary = `${att.name} réussit Ghost Escape et revient Debout !`; }
+      else { game.position = "CLOSED_GUARD"; summary = `${att.name} récupère la Garde via ${atk.label}.`; }
+    } else summary = `${att.name} reprend son souffle / gère le rythme avec ${atk.label} (Endurance : ${att.stamina}%).`;
   } else {
-    playSfx("impact"); shakeTimer = 10; const upsetDef = pctD <= 18 ? " CLUTCH UPSET DEFENSE!" : "";
-    triggerSplash(resp.counterSub ? "COUNTER SUB!" : "COUNTERED!", "#ff2e63", def.idx===0?380:580, 210);
+    playSfx("impact"); shakeTimer = 10; const upsetDef = pctD <= 18 ? " DÉFENSE MIRACLE !" : "";
+    triggerSplash(resp.counterSub ? "CONTRE SOUMISSION !" : "CONTRÉ !", "#ff2e63", def.idx===0?380:580, 210);
     game.subThreat = null;
-    if (resp.counterSub) { game.subThreat = { attacker: def.idx, name: resp.counterSub }; summary = `${def.name} reads ${atk.label} and traps ${att.name} in ${resp.counterSub} (${pctD}% vs ${pctA}%${readNote})!${upsetDef}`; }
-    else if (resp.counterSweep) { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; summary = `${def.name} counters ${atk.label} (${pctD}% vs ${pctA}%${readNote}) — ${awardPts(def.idx, 2, "Counter Reversal")}!${upsetDef}`; }
-    else if (resp.counterLeg) { game.position = "LEG_ENTANGLEMENT"; summary = `${def.name} counters into Leg Entanglement (${pctD}% vs ${pctA}%${readNote})!${upsetDef}`; }
-    else if (resp.id === "R_PULL") { game.position = "CLOSED_GUARD"; game.topPlayer = att.idx; summary = `${def.name} pulls Closed Guard cleanly.`; }
-    else if (atk.cat === "LEG" || atk.id === "FLYING_ARM") { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; summary = `${def.name} stuffs ${atk.label} (${pctD}% vs ${pctA}%${readNote}) — ${awardPts(def.idx, 3, "Counter Pass")}!`; }
-    else { if (game.ruleset === "IBJJF_GI" && atk.cat === "SUB" && Math.random() < 0.35) att.advantages++; summary = `${def.name} wins the exchange! ${resp.label} shuts down ${atk.label} (${pctD}% vs ${pctA}%${readNote}).${upsetDef}`; }
+    if (resp.counterSub) { game.subThreat = { attacker: def.idx, name: resp.counterSub }; summary = `${def.name} lit "${atk.label}" et piège ${att.name} dans : ${resp.counterSub} (${pctD}% vs ${pctA}%${readNote}) !${upsetDef}`; }
+    else if (resp.counterSweep) { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; summary = `${def.name} contre "${atk.label}" (${pctD}% vs ${pctA}%${readNote}) — ${awardPts(def.idx, 2, "Contre-Renversement")} !${upsetDef}`; }
+    else if (resp.counterLeg) { game.position = "LEG_ENTANGLEMENT"; summary = `${def.name} contre vers les Clés de Jambes (${pctD}% vs ${pctA}%${readNote}) !${upsetDef}`; }
+    else if (resp.id === "R_PULL") { game.position = "CLOSED_GUARD"; game.topPlayer = att.idx; summary = `${def.name} neutralise l'attaque en tirant la Garde Fermée.`; }
+    else if (atk.cat === "LEG" || atk.id === "FLYING_ARM") { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; summary = `${def.name} bloque "${atk.label}" (${pctD}% vs ${pctA}%${readNote}) — ${awardPts(def.idx, 3, "Passage en Contre")} !`; }
+    else { if (game.ruleset === "IBJJF_GI" && atk.cat === "SUB" && Math.random() < 0.35) att.advantages++; summary = `${def.name} gagne l'échange ! "${resp.label}" bloque "${atk.label}" (${pctD}% vs ${pctA}%${readNote}).${upsetDef}`; }
   }
   game.lastClash = summary; addLog(summary); await finishRoundExchange();
 }
@@ -973,19 +1070,22 @@ async function finishRoundExchange() {
   if (game.round >= game.maxRounds && game.attacker === 1) {
     const [f0, f1] = game.fighters;
     if (f0.points !== f1.points) return endMatch(f0.points > f1.points ? 0 : 1, `Points (${f0.points}-${f1.points})`);
-    if (game.ruleset === "IBJJF_GI" && f0.advantages !== f1.advantages) return endMatch(f0.advantages > f1.advantages ? 0 : 1, `Advantages (${f0.advantages}-${f1.advantages})`);
-    return endMatch(Math.random() < 0.5 ? 0 : 1, "Referee Decision");
+    if (game.ruleset === "IBJJF_GI" && f0.advantages !== f1.advantages) return endMatch(f0.advantages > f1.advantages ? 0 : 1, `Avantages (${f0.advantages}-${f1.advantages})`);
+    return endMatch(Math.random() < 0.5 ? 0 : 1, "Décision de l'Arbitre");
   }
-  if (game.attacker === 1) game.round++;
+  if (game.attacker === 1) {
+    game.round++;
+    game.fighters.forEach(f => f.stamina = clamp(f.stamina + 4, 0, 100));
+  }
   game.attacker = 1 - game.attacker;
   await syncOnlineIfActive(); renderBattleUI();
   if (game.mode === "AI" && game.attacker === 1 && !game.over) setTimeout(() => { if (game && !game.over && game.phase==="ATTACK") submitAttack(chooseAIAttack()); }, 750);
-  else if (game.mode === "PVP" && !game.over) showToast(`${game.fighters[game.attacker].name}'s Turn to Attack!`);
+  else if (game.mode === "PVP" && !game.over) showToast(`Au tour de ${game.fighters[game.attacker].name} d'attaquer !`);
 }
 
 async function endMatch(winnerIdx, method) {
   game.over = true; game.winner = winnerIdx; game.winMethod = method; game.pendingMove = null;
-  addLog(`VICTORY: ${game.fighters[winnerIdx].name} wins by ${method}!`);
+  addLog(`VICTOIRE : ${game.fighters[winnerIdx].name} gagne par ${method} !`);
   await syncOnlineIfActive(); renderBattleUI();
 }
 async function syncOnlineIfActive() {
@@ -999,12 +1099,12 @@ function renderLogs() { document.getElementById("battleLog").innerHTML = (game?.
 
 function renderBattleUI() {
   const isGi = game.ruleset === "IBJJF_GI";
-  document.getElementById("hudTurn").textContent = game.over ? "FINAL" : `${String(game.round).padStart(2,'0')}/${game.maxRounds}`;
+  document.getElementById("hudTurn").textContent = game.over ? "FIN" : `${String(game.round).padStart(2,'0')}/${game.maxRounds}`;
   document.getElementById("hudPhase").textContent = isGi ? "IBJJF GI" : (game.round <= game.maxRounds/2 ? "ADCC 0-PT" : "ADCC PTS");
-  document.getElementById("posOverlay").textContent = game.position.replace(/_/g, " ");
+  document.getElementById("posOverlay").textContent = POS_LABELS[game.position] || game.position;
   game.fighters.forEach((f,i) => {
     document.getElementById("hudName"+i).textContent = f.name;
-    document.getElementById("hudMeta"+i).textContent = `${f.belt} • ${f.weight}kg`;
+    document.getElementById("hudMeta"+i).textContent = `${beltFr(f.belt)} • ${f.weight}kg • End: ${f.stamina}%`;
     document.getElementById("hudStam"+i).style.width = f.stamina + "%";
     document.getElementById("hudScore"+i).textContent = isGi ? `${f.points} PTS • ${f.advantages} ADV` : `${f.points} PTS`;
   });
@@ -1012,42 +1112,46 @@ function renderBattleUI() {
   if (game.lastClash) { clashEl.classList.remove("hidden"); clashEl.textContent = game.lastClash; } else clashEl.classList.add("hidden");
   const banner = document.getElementById("phaseBanner"), title = document.getElementById("phaseTitle"), sub = document.getElementById("phaseSub"), badge = document.getElementById("phaseBadge");
   const deck = document.getElementById("movesDeck"), exitBtn = document.getElementById("exitMatchBtn"); deck.innerHTML = "";
-  if (game.over) { banner.className="phase-banner"; title.textContent=`Winner: ${game.fighters[game.winner].name}`; sub.textContent=`Victory by ${game.winMethod}`; badge.textContent="MATCH OVER"; exitBtn.classList.remove("hidden"); return; }
+  if (game.over) { banner.className="phase-banner"; title.textContent=`Vainqueur : ${game.fighters[game.winner].name}`; sub.textContent=`Victoire par ${game.winMethod}`; badge.textContent="FIN DU MATCH"; exitBtn.classList.remove("hidden"); return; }
   exitBtn.classList.add("hidden");
   const activeTurnIdx = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker), activeF = game.fighters[activeTurnIdx];
   const isMyOnlineTurn = game.mode !== "ONLINE" || (currentUser?.id === (activeTurnIdx === 0 ? game._hostId : game._guestId));
 
   if (game.phase === "ATTACK") {
     banner.className = "phase-banner";
-    title.textContent = (game.mode==="AI"&&activeTurnIdx===1) ? `AI Thinking: ${activeF.name}...` : !isMyOnlineTurn ? `Waiting for ${activeF.name}...` : `${activeF.name} — Choose Technique`;
-    sub.textContent = game.subThreat ? `You have ${game.subThreat.name} locked!` : `Position: ${game.position.replace(/_/g," ")}`;
-    badge.textContent = "ATTACK PHASE";
+    title.textContent = (game.mode==="AI"&&activeTurnIdx===1) ? `L'IA (${activeF.name}) réfléchit...` : !isMyOnlineTurn ? `En attente de ${activeF.name}...` : `${activeF.name} — Choisis une Technique`;
+    sub.textContent = activeF.stamina <= 0 ? `⚠️ Épuisé (0% End.) — Reprends ton souffle pour continuer !` : (game.subThreat ? `Tu verrouilles déjà : ${game.subThreat.name} !` : `Position : ${POS_LABELS[game.position] || game.position}`);
+    badge.textContent = "PHASE ATTAQUE";
     if ((game.mode==="AI" && activeTurnIdx===1) || !isMyOnlineTurn) return;
+
     getAttackChoices().forEach(m => {
       const btn = document.createElement("button");
-      btn.className = `move-card ${m.cat==="SUB"?"sub":m.cat==="SETUP"?"def":""} ${m.illegalGi?"illegal":""}`;
+      const isRec = m.cost < 0;
+      btn.className = `move-card ${isRec?"rec":m.cat==="SUB"?"sub":m.cat==="SETUP"?"def":""} ${m.illegalGi?"illegal":""}`;
       const prefMatch = m.tags?.includes(activeF.pref);
-      btn.innerHTML = `<span class="move-tag">${m.cat}${prefMatch?" • STYLE +8%":""}</span><strong>${m.label}</strong><small>${m.illegalGi ? "ILLEGAL IN GI (DQ!)" : m.desc}</small><small style="color:var(--cyan)">${m.cost>0 ? "Costs "+m.cost+" Stamina" : "Restores "+(-m.cost)+" Stamina"}</small>`;
-      btn.disabled = m.cost > 0 && activeF.stamina < 4; btn.onclick = () => submitAttack(m); deck.appendChild(btn);
+      const disabledByFatigue = m.cost > 0 && activeF.stamina <= 0;
+      btn.innerHTML = `<span class="move-tag">${m.catLbl||m.cat}${prefMatch?" • STYLE +8%":""}</span><strong>${m.label}</strong><small>${m.illegalGi ? "ILLÉGAL EN GI (DQ !)" : disabledByFatigue ? "Épuisé — Souffle d'abord !" : m.desc}</small><small style="color:var(--cyan)">${m.cost>0 ? "Coût : "+m.cost+" End." : "Récupère +"+(-m.cost)+" End."}</small>`;
+      btn.disabled = disabledByFatigue; btn.onclick = () => submitAttack(m); deck.appendChild(btn);
     });
   } else {
     const attF = game.fighters[game.attacker], atk = game.pendingMove;
     banner.className = "phase-banner defense";
-    title.textContent = (game.mode==="AI"&&activeTurnIdx===1) ? `${activeF.name} Reacting...` : !isMyOnlineTurn ? `Waiting for ${activeF.name}'s Response...` : `${activeF.name} — Counter or Defend!`;
-    sub.textContent = `${attF.name} is attempting: ${atk.label}! Pick your best response.`;
-    badge.textContent = "RESPONSE PHASE";
+    title.textContent = (game.mode==="AI"&&activeTurnIdx===1) ? `${activeF.name} réagit...` : !isMyOnlineTurn ? `En attente de la réponse de ${activeF.name}...` : `${activeF.name} — Contrer ou Défendre !`;
+    sub.textContent = `${attF.name} tente : ${atk.label} !` + (activeF.stamina <= 0 ? " ⚠️ Tu es épuisé (0% End.) — utilise une défense de récupération !" : " Choisis ta réponse.");
+    badge.textContent = "PHASE RÉPONSE";
     if ((game.mode==="AI" && activeTurnIdx===1) || !isMyOnlineTurn) return;
     getDefenseResponses(atk).forEach(r => {
       const btn = document.createElement("button");
+      const isRec = r.cost < 0;
       const hasSyn = r.synergyIds?.includes(atk.id) || r.synergyCats?.includes(atk.cat);
-      btn.className = `move-card ${r.counterSub?"sub":hasSyn?"counter":"def"}`;
-      btn.innerHTML = `<span class="move-tag">${r.counterSub?"COUNTER SUB":hasSyn?"STRONG READ":"DEFENSE"}</span><strong>${r.label}</strong><small>${r.desc}</small><small style="color:var(--gold)">${r.cost>0 ? "Costs "+r.cost+" Stamina" : "Restores "+(-r.cost)+" Stamina"}</small>`;
-      btn.disabled = r.cost > 0 && activeF.stamina < 4; btn.onclick = () => submitDefense(r); deck.appendChild(btn);
+      const disabledByFatigue = r.cost > 0 && activeF.stamina <= 0;
+      btn.className = `move-card ${isRec?"rec":r.counterSub?"sub":hasSyn?"counter":"def"}`;
+      btn.innerHTML = `<span class="move-tag">${isRec?"RÉCUPÉRATION":r.counterSub?"CONTRE SOUMISSION":hasSyn?"BONNE LECTURE":"DÉFENSE"}</span><strong>${r.label}</strong><small>${disabledByFatigue ? "Épuisé — Prends l'option Souffle !" : r.desc}</small><small style="color:var(--gold)">${r.cost>0 ? "Coût : "+r.cost+" End." : "Récupère +"+(-r.cost)+" End."}</small>`;
+      btn.disabled = disabledByFatigue; btn.onclick = () => submitDefense(r); deck.appendChild(btn);
     });
   }
 }
 
-// ==================== SF6 CEL-SHADED RENDERER ====================
 function triggerSplash(text, color, x, y) {
   callouts.push({ text, color, x, y, life: 55 });
   for (let i=0; i<16; i++) { const a=Math.random()*Math.PI*2, sp=3+Math.random()*9; paintSplashes.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:6+Math.random()*16, color, life:28+Math.random()*14 }); }
@@ -1055,9 +1159,17 @@ function triggerSplash(text, color, x, y) {
 function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(dir*scale, scale);
   const bw = { Lean:0.88, Athletic:1.0, Stocky:1.15, Heavy:1.28 }[f.body] || 1.0, breath = Math.sin(tick*0.06)*2.5;
+  const topColor = isGi ? (f.look || "#f1f5f9") : (f.nogiTop || f.look || "#1e293b");
+  const nogiSleeve = f.nogiSleeve || "Short";
+  const nogiBottom = f.nogiBottom || "Shorts";
+  const botColor = isGi ? (f.look || "#f1f5f9") : (f.nogiBottomColor || "#111827");
+
   if (pose==="GROUND_BOT") { ctx.rotate(-Math.PI/2); ctx.translate(15,10); } else if (pose==="GROUND_TOP") { ctx.rotate(0.42); ctx.translate(0,-10); }
   if (pose==="STAND") { ctx.fillStyle="rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(0,12,42*bw,9,0,0,Math.PI*2); ctx.fill(); }
-  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.fillStyle=isGi?f.look:"#111827"; ctx.strokeStyle="#090b12"; ctx.lineWidth=3.5;
+  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#090b12"; ctx.lineWidth=3.5;
+
+  const legFill = isGi ? topColor : (nogiBottom === "Spats" ? botColor : nogiBottom === "Both" ? "#1e293b" : f.skin);
+  ctx.fillStyle = legFill;
   ctx.beginPath();
   if (pose==="GUARD_BOT") { ctx.moveTo(-8,-10); ctx.quadraticCurveTo(22,-45,38,-12); ctx.lineTo(28,2); ctx.lineTo(-10,4); }
   else { ctx.moveTo(-14*bw,-28); ctx.lineTo(-26*bw,6); ctx.lineTo(-12*bw,8); ctx.lineTo(-2,-24); }
@@ -1066,16 +1178,39 @@ function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
   if (pose==="GUARD_BOT") { ctx.moveTo(4,-12); ctx.quadraticCurveTo(35,-35,45,4); ctx.lineTo(30,10); ctx.lineTo(0,4); }
   else { ctx.moveTo(8*bw,-28); ctx.lineTo(22*bw,8); ctx.lineTo(8*bw,10); ctx.lineTo(-4*bw,-24); }
   ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  if (!isGi && (nogiBottom === "Shorts" || nogiBottom === "Both")) {
+    ctx.fillStyle = botColor;
+    if (pose==="GUARD_BOT") {
+      ctx.beginPath(); ctx.moveTo(-10,-12); ctx.lineTo(18,-20); ctx.lineTo(22,-2); ctx.lineTo(-10,4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-18*bw,-28); ctx.lineTo(-23*bw,-8); ctx.lineTo(-5*bw,-8); ctx.lineTo(0,-20); ctx.lineTo(5*bw,-8); ctx.lineTo(21*bw,-8); ctx.lineTo(18*bw,-28); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+
   ctx.fillStyle=f.skin;
   if (pose!=="GUARD_BOT") { ctx.beginPath(); ctx.ellipse(-20*bw,9,9,4.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(16*bw,10,9,4.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle=f.look; ctx.beginPath(); ctx.moveTo(-24*bw,-92+breath); ctx.quadraticCurveTo(0,-98+breath,26*bw,-90+breath); ctx.lineTo(18*bw,-24+breath*0.4); ctx.lineTo(-18*bw,-24+breath*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = topColor;
+  ctx.beginPath(); ctx.moveTo(-24*bw,-92+breath); ctx.quadraticCurveTo(0,-98+breath,26*bw,-90+breath); ctx.lineTo(18*bw,-24+breath*0.4); ctx.lineTo(-18*bw,-24+breath*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle="rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.moveTo(-24*bw,-92+breath); ctx.lineTo(-2*bw,-92+breath); ctx.lineTo(-8*bw,-25); ctx.lineTo(-18*bw,-25); ctx.closePath(); ctx.fill();
-  if (isGi) { ctx.fillStyle=f.skin; ctx.beginPath(); ctx.moveTo(-9,-92+breath); ctx.lineTo(10,-92+breath); ctx.lineTo(2,-62+breath); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.strokeStyle="#0f172a"; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-11,-92+breath); ctx.lineTo(4,-42+breath); ctx.stroke(); ctx.beginPath(); ctx.moveTo(12,-92+breath); ctx.lineTo(0,-56+breath); ctx.stroke(); ctx.lineWidth=3.5; ctx.strokeStyle="#090b12"; }
-  ctx.fillStyle=f.beltColor||"#f1f5f9"; ctx.beginPath(); ctx.roundRect(-20*bw,-36+breath*0.4,40*bw,9,3); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(4,-28+breath*0.4); ctx.lineTo(16,-12+breath*0.4); ctx.lineTo(8,-10+breath*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=f.belt==="Black"?"#dc2626":"#111"; ctx.fillRect(10*bw-12,-35+breath*0.4,12,7);
-  ctx.fillStyle="#fff"; for(let s=0;s<Math.min(4,f.stripes||0);s++) ctx.fillRect(10*bw-10+s*2.6,-34+breath*0.4,1.5,5);
-  ctx.fillStyle=isGi?f.look:f.skin; ctx.beginPath(); ctx.moveTo(-20*bw,-86+breath); ctx.lineTo(-34*bw,-60+breath); ctx.lineTo(-14*bw,-54+breath); ctx.lineTo(-12*bw,-76+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  if (isGi) {
+    ctx.fillStyle=f.skin; ctx.beginPath(); ctx.moveTo(-9,-92+breath); ctx.lineTo(10,-92+breath); ctx.lineTo(2,-62+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle="#0f172a"; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-11,-92+breath); ctx.lineTo(4,-42+breath); ctx.stroke(); ctx.beginPath(); ctx.moveTo(12,-92+breath); ctx.lineTo(0,-56+breath); ctx.stroke(); ctx.lineWidth=3.5; ctx.strokeStyle="#090b12";
+    ctx.fillStyle=f.beltColor||"#f1f5f9"; ctx.beginPath(); ctx.roundRect(-20*bw,-36+breath*0.4,40*bw,9,3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4,-28+breath*0.4); ctx.lineTo(16,-12+breath*0.4); ctx.lineTo(8,-10+breath*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=f.belt==="Black"?"#dc2626":"#111"; ctx.fillRect(10*bw-12,-35+breath*0.4,12,7);
+    ctx.fillStyle="#fff"; for(let s=0;s<Math.min(4,f.stripes||0);s++) ctx.fillRect(10*bw-10+s*2.6,-34+breath*0.4,1.5,5);
+  } else {
+    ctx.fillStyle=f.beltColor||"#00d2ff";
+    ctx.fillRect(-19*bw, -30+breath*0.4, 38*bw, 5);
+    ctx.strokeRect(-19*bw, -30+breath*0.4, 38*bw, 5);
+  }
+
+  ctx.fillStyle = (isGi || nogiSleeve === "Long") ? topColor : f.skin;
+  ctx.beginPath(); ctx.moveTo(-20*bw,-86+breath); ctx.lineTo(-34*bw,-60+breath); ctx.lineTo(-14*bw,-54+breath); ctx.lineTo(-12*bw,-76+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+
   ctx.fillStyle=f.skin; ctx.beginPath(); ctx.arc(2,-110+breath,16,Math.PI,0); ctx.lineTo(17,-102+breath); ctx.quadraticCurveTo(8,-90+breath,-2,-93+breath); ctx.quadraticCurveTo(-13,-95+breath,-14,-110+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle="#111"; ctx.beginPath(); ctx.moveTo(5,-110+breath); ctx.lineTo(14,-112+breath); ctx.lineTo(13,-108+breath); ctx.closePath(); ctx.fill(); ctx.fillStyle="#fff"; ctx.fillRect(9,-110+breath,3,2);
   if (f.beard==="Beard") { ctx.fillStyle="#1c1917"; ctx.beginPath(); ctx.moveTo(-11,-103+breath); ctx.quadraticCurveTo(4,-88+breath,17,-101+breath); ctx.lineTo(14,-93+breath); ctx.quadraticCurveTo(2,-87+breath,-10,-96+breath); ctx.closePath(); ctx.fill(); }
@@ -1087,7 +1222,13 @@ function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
   else if (f.hair==="Long") { ctx.beginPath(); ctx.moveTo(-18,-116+breath); ctx.quadraticCurveTo(0,-134+breath,18,-116+breath); ctx.lineTo(14,-110+breath); ctx.lineTo(-10,-110+breath); ctx.lineTo(-16,-84+breath); ctx.lineTo(-22,-90+breath); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else if (f.hair==="Buzz") { ctx.beginPath(); ctx.arc(1,-114+breath,16.5,Math.PI*1.05,Math.PI*1.98); ctx.closePath(); ctx.fill(); }
   else if (f.hair==="Headband") { ctx.fillStyle="#ff2e63"; ctx.fillRect(-15,-118+breath,32,6); ctx.strokeRect(-15,-118+breath,32,6); ctx.beginPath(); ctx.moveTo(-15,-115+breath); ctx.lineTo(-32,-106+breath); ctx.lineTo(-28,-114+breath); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle=isGi?f.look:f.skin; ctx.beginPath(); ctx.moveTo(14*bw,-84+breath); ctx.lineTo(36*bw,-70+breath); ctx.lineTo(44*bw,-80+breath); ctx.lineTo(36*bw,-88+breath); ctx.lineTo(18*bw,-72+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = (isGi || nogiSleeve === "Long") ? topColor : f.skin;
+  ctx.beginPath(); ctx.moveTo(14*bw,-84+breath); ctx.lineTo(36*bw,-70+breath); ctx.lineTo(44*bw,-80+breath); ctx.lineTo(36*bw,-88+breath); ctx.lineTo(18*bw,-72+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (!isGi && nogiSleeve === "Short") {
+    ctx.fillStyle = topColor;
+    ctx.beginPath(); ctx.moveTo(14*bw,-84+breath); ctx.lineTo(28*bw,-76+breath); ctx.lineTo(28*bw,-84+breath); ctx.lineTo(18*bw,-72+breath); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
   ctx.fillStyle=f.skin; ctx.beginPath(); ctx.arc(44*bw,-82+breath,6,0,Math.PI*2); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
@@ -1107,7 +1248,7 @@ function arenaLoop() {
     const s2=ctx.createRadialGradient(680,40,10,680,260,320); s2.addColorStop(0,"rgba(255,46,99,0.16)"); s2.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=s2; ctx.fillRect(0,0,960,540);
     ctx.fillStyle="rgba(255,255,255,0.04)"; ctx.fillRect(280,65,400,90); ctx.strokeStyle="rgba(255,255,255,0.1)"; ctx.lineWidth=2; ctx.strokeRect(280,65,400,90);
     ctx.fillStyle="rgba(255,255,255,0.22)"; ctx.font="800 italic 34px 'Barlow Condensed', sans-serif"; ctx.textAlign="center";
-    ctx.fillText(isGi?"IBJJF WORLD CHAMPIONSHIP":"ADCC SUBMISSION STAGE",480,122);
+    ctx.fillText(isGi?"CHAMPIONNAT DU MONDE IBJJF":"SCÈNE MONDIALE ADCC NO-GI",480,122);
     ctx.fillStyle=isGi?"#1e3a8a":"#1e293b"; ctx.beginPath(); ctx.moveTo(80,315); ctx.lineTo(880,315); ctx.lineTo(960,540); ctx.lineTo(0,540); ctx.closePath(); ctx.fill();
     ctx.strokeStyle=isGi?"#ef4444":"#00d2ff"; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(80,315); ctx.lineTo(880,315); ctx.stroke();
 
@@ -1129,7 +1270,7 @@ function arenaLoop() {
     if (game.subThreat) {
       ctx.strokeStyle=`rgba(255,46,99,${0.4+0.35*Math.sin(animTick*0.18)})`; ctx.lineWidth=8; ctx.strokeRect(18,18,924,504);
       ctx.fillStyle="rgba(255,46,99,0.9)"; ctx.font="800 italic 24px 'Barlow Condensed', sans-serif"; ctx.textAlign="center";
-      ctx.fillText(`SUBMISSION THREAT: ${game.subThreat.name.toUpperCase()}`,480,62);
+      ctx.fillText(`MENACE DE SOUMISSION : ${game.subThreat.name.toUpperCase()}`,480,62);
     }
     callouts = callouts.filter(co=>co.life>0);
     callouts.forEach(co=>{ co.y-=0.7; co.life--; ctx.globalAlpha=Math.min(1,co.life/18); ctx.font="800 italic 44px 'Barlow Condensed', sans-serif"; ctx.textAlign="center"; ctx.strokeStyle="#080a10"; ctx.lineWidth=7; ctx.strokeText(co.text,co.x,co.y); ctx.fillStyle=co.color; ctx.fillText(co.text,co.x,co.y); ctx.globalAlpha=1; });
@@ -1143,3 +1284,4 @@ requestAnimationFrame(arenaLoop);
 </script>
 </body>
 </html>
+```
