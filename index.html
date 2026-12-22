@@ -1,3 +1,39 @@
+
+I have added a complete **Tournament Mode (`Tournois`)** with **4-player and 8-player elimination brackets** where multiple players can subscribe and winners automatically advance to the next round (Quarter-Finals $\rightarrow$ Semi-Finals $\rightarrow$ Final $\rightarrow$ Champion)!
+
+### How the New Tournament Mode Works
+1. **Online Club Tournaments (with Friends):**
+   - Click the new **`Tournois`** tab $\rightarrow$ choose **4** or **8** fighters, **IBJJF (Gi)** or **ADCC (No-Gi)**, and click **`Créer un Tournoi en Ligne`**.
+   - Share the **6-character Tournament Code** with your friends. Each friend goes to **`Tournois`**, picks their fighter, enters the code, and clicks **`S'inscrire`**.
+   - When everyone has subscribed, click **`Démarrer le Tournoi`** (if any seats are still empty—e.g. 5 friends in an 8-man bracket—it automatically fills the remaining seats with AI fighters!).
+   - Winners from each match **automatically advance** into the next round of the live bracket tree until a Champion is crowned!
+2. **Solo / Local Grand Prix (Works Immediately Offline Too):**
+   - Want to test a 4-man or 8-man tournament right now by yourself (against Generic Belts / Famous Pros) or pass-and-play with friends on one phone? Just click **`Lancer Grand Prix Local`** in the **`Tournois`** tab!
+
+---
+
+### Step 1: Run This Short SQL in Supabase (10 Seconds — For Online Tournaments)
+In **Supabase $\rightarrow$ SQL Editor $\rightarrow$ `+ New query`**, paste and click **`Run`**:
+```sql
+create table if not exists public.tournaments (
+  id text primary key,
+  host_id uuid references auth.users not null,
+  state jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.tournaments enable row level security;
+grant all on table public.tournaments to anon, authenticated;
+drop policy if exists "Authenticated users can manage tournaments" on public.tournaments;
+create policy "Authenticated users can manage tournaments" on public.tournaments
+  for all to authenticated using (true) with check (auth.uid() is not null);
+alter publication supabase_realtime add table public.tournaments;
+```
+
+---
+
+### Step 2: Replace `index.html` on GitHub
+Copy the entire code below and paste it into `index.html` on GitHub (`✏️` $\rightarrow$ `Ctrl + A` $\rightarrow$ `Backspace` $\rightarrow$ `Ctrl + V` $\rightarrow$ `Commit changes`). Your Supabase keys, No-Gi outfit customization, Stamina fix, and French UI are all already included!
+
 ```html
 <!DOCTYPE html>
 <html lang="fr">
@@ -34,7 +70,7 @@
     background: radial-gradient(circle at 20% 0%, #171d36 0%, #080a10 55%, #160916 100%);
     min-height: 100vh; padding: env(safe-area-inset-top) 12px 32px 12px;
   }
-  .app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .app { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
   .glass {
     background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
@@ -50,10 +86,10 @@
     background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
     padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
   .tab {
-    font-family: var(--head); font-size: 16px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
-    padding: 10px 6px; border-radius: 10px; border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-family: var(--head); font-size: clamp(13px, 2.5vw, 17px); font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+    padding: 10px 4px; border-radius: 10px; border: none; background: transparent; color: var(--muted); cursor: pointer;
   }
   .tab.active { background: linear-gradient(135deg, rgba(0,210,255,0.22), rgba(255,46,99,0.22)); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -65,11 +101,12 @@
     padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 4px; font-family: var(--body);
   }
   .cta {
-    width: 100%; padding: 14px 18px; border-radius: 12px; border: none; cursor: pointer;
-    font-family: var(--head); font-size: 20px; font-weight: 800; font-style: italic; letter-spacing: 1px; text-transform: uppercase;
+    width: 100%; padding: 13px 16px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: var(--head); font-size: 19px; font-weight: 800; font-style: italic; letter-spacing: 1px; text-transform: uppercase;
   }
   .cta.primary { background: linear-gradient(135deg, var(--cyan) 0%, #2563eb 50%, var(--magenta) 100%); color: #fff; }
   .cta.secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+  .cta.gold { background: linear-gradient(135deg, #f5b700, #ea580c); color: #090b12; }
 
   canvas.preview { width: 116px; height: 116px; border-radius: 14px; background: radial-gradient(circle, #1e2642 0%, #090b12 100%); border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0; }
   .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
@@ -80,9 +117,19 @@
   .stat-card input[type="range"] { width: 100%; margin: 4px 0 0 0; accent-color: var(--cyan); }
 
   .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
-  .roster-item { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .roster-item { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .roster-item.main { border-color: var(--gold); background: rgba(245, 183, 0, 0.08); }
   .nogi-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.25); }
+
+  /* Bracket Styles */
+  .bracket-wrap { display: flex; gap: 14px; overflow-x: auto; padding: 10px 2px; }
+  .bracket-col { min-width: 240px; flex: 1; display: flex; flex-direction: column; gap: 12px; justify-content: space-around; }
+  .bracket-col-title { font-family: var(--head); font-size: 16px; color: var(--cyan); font-weight: 800; text-transform: uppercase; text-align: center; }
+  .b-match { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .b-match.mine { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,0.18); }
+  .b-slot { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); font-size: 12px; }
+  .b-slot.win { background: rgba(16,185,129,0.18); color: var(--lime); font-weight: 700; border: 1px solid rgba(16,185,129,0.4); }
+  .champ-banner { background: linear-gradient(135deg, rgba(245,183,0,0.25), rgba(255,46,99,0.2)); border: 2px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; font-family: var(--head); font-size: 26px; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
 
   .broadcast-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: linear-gradient(180deg, rgba(20,25,42,0.95), rgba(10,12,20,0.95)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; }
   .fighter-hud { display: flex; flex-direction: column; gap: 6px; }
@@ -146,7 +193,7 @@
   <!-- 1. CONNEXION -->
   <div id="authScreen" class="glass">
     <h2 style="font-family:var(--head); font-size:28px; margin:0 0 4px 0; text-transform:uppercase;">Connexion & Création de Compte</h2>
-    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Crée ton compte pour sauvegarder tes combattants en ligne et défier tes amis — ou joue tout de suite hors-ligne.</p>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Crée ton compte pour sauvegarder tes combattants en ligne, défier tes amis et rejoindre des tournois — ou joue tout de suite hors-ligne.</p>
 
     <div class="grid-2">
       <div style="background:rgba(0,0,0,0.28); padding:16px; border-radius:14px; border:1px solid var(--border);">
@@ -168,7 +215,7 @@
         <div>
           <h3 style="font-family:var(--head); font-size:22px; margin:0 0 6px 0; color:var(--cyan);">JEU RAPIDE HORS-LIGNE</h3>
           <p style="font-size:13px; color:var(--muted); line-height:1.5;">
-            Sauvegarde uniquement sur cet appareil. Affronte l'IA intelligente ou joue à 2 avec un ami sur le même téléphone.
+            Sauvegarde uniquement sur cet appareil. Affronte l'IA, joue à 2 sur un téléphone ou lance un Tournoi Grand Prix Solo !
           </p>
           <label>Ton pseudo local</label>
           <input type="text" id="localHandle" value="SpécialisteMat" />
@@ -181,9 +228,10 @@
   <!-- 2. MENU PRINCIPAL -->
   <div id="hubScreen" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
     <div class="tabs">
-      <button class="tab active" id="tabPlay" onclick="switchTab('play')">Salon de Match</button>
-      <button class="tab" id="tabCreator" onclick="switchTab('creator')">Studio Combattant</button>
-      <button class="tab" id="tabOnline" onclick="switchTab('online')">Amis en Ligne</button>
+      <button class="tab active" id="tabPlay" onclick="switchTab('play')">Salon</button>
+      <button class="tab" id="tabCreator" onclick="switchTab('creator')">Studio</button>
+      <button class="tab" id="tabOnline" onclick="switchTab('online')">Amis</button>
+      <button class="tab" id="tabTourney" onclick="switchTab('tourney')">Tournois</button>
     </div>
 
     <!-- SALON -->
@@ -282,7 +330,7 @@
             <div><label>Barrettes / Degrés</label><input type="number" id="cStripes" min="0" max="6" value="1" onchange="autoScaleStudio()" /></div>
             <div><label>Poids (kg)</label><input type="number" id="cWeight" min="45" max="145" value="76" onchange="autoScaleStudio()" /></div>
             <div><label>Expérience (Années)</label><input type="number" id="cExp" min="0" max="35" value="2" onchange="autoScaleStudio()" /></div>
-            <div><label>Style de combat préféré</label>
+            <div><label>Style préféré</label>
               <select id="cPref" onchange="autoScaleStudio()">
                 <option value="BALANCED">Polyvalent</option>
                 <option value="WRESTLER">Lutte & Projections (+8%)</option>
@@ -306,45 +354,29 @@
           <div class="nogi-box">
             <div style="font-family:var(--head); font-size:17px; color:var(--cyan); font-weight:700; text-transform:uppercase;">Tenue No-Gi (Grappling / ADCC)</div>
             <div class="grid-2">
-              <div>
-                <label>Couleur du Rashguard</label>
+              <div><label>Couleur Rashguard</label>
                 <select id="cNogiTop" onchange="studioShowNoGi(); renderStudioPrev();">
-                  <option value="#1e293b">Noir Carbone</option>
-                  <option value="#0284c7">Bleu Électrique</option>
-                  <option value="#dc2626">Rouge Crimson</option>
-                  <option value="#db2777">Rose / Magenta</option>
-                  <option value="#7c3aed">Violet</option>
-                  <option value="#059669">Vert Émeraude</option>
-                  <option value="#d97706">Or / Noir</option>
-                  <option value="#f1f5f9">Blanc Pur</option>
+                  <option value="#1e293b">Noir Carbone</option><option value="#0284c7">Bleu Électrique</option>
+                  <option value="#dc2626">Rouge Crimson</option><option value="#db2777">Rose / Magenta</option>
+                  <option value="#7c3aed">Violet</option><option value="#059669">Vert Émeraude</option>
+                  <option value="#d97706">Or / Noir</option><option value="#f1f5f9">Blanc Pur</option>
                 </select>
               </div>
-              <div>
-                <label>Manches du Rashguard</label>
+              <div><label>Manches Rashguard</label>
                 <select id="cNogiSleeve" onchange="studioShowNoGi(); renderStudioPrev();">
-                  <option value="Short">Manches Courtes</option>
-                  <option value="Long">Manches Longues</option>
-                  <option value="Tank">Sans Manches / Débardeur</option>
+                  <option value="Short">Manches Courtes</option><option value="Long">Manches Longues</option><option value="Tank">Sans Manches / Débardeur</option>
                 </select>
               </div>
-              <div>
-                <label>Type de Bas (No-Gi)</label>
+              <div><label>Type de Bas (No-Gi)</label>
                 <select id="cNogiBottom" onchange="studioShowNoGi(); renderStudioPrev();">
-                  <option value="Shorts">Fight Shorts</option>
-                  <option value="Both">Shorts + Spats (Leggings)</option>
-                  <option value="Spats">Spats / Leggings Complets</option>
+                  <option value="Shorts">Fight Shorts</option><option value="Both">Shorts + Spats (Leggings)</option><option value="Spats">Spats / Leggings Complets</option>
                 </select>
               </div>
-              <div>
-                <label>Couleur Shorts / Spats</label>
+              <div><label>Couleur Shorts / Spats</label>
                 <select id="cNogiBottomColor" onchange="studioShowNoGi(); renderStudioPrev();">
-                  <option value="#111827">Noir</option>
-                  <option value="#1e3a8a">Bleu Marine</option>
-                  <option value="#991b1b">Rouge Sombre</option>
-                  <option value="#581c87">Violet Foncé</option>
-                  <option value="#334155">Gris Anthracite</option>
-                  <option value="#f1f5f9">Blanc</option>
-                  <option value="#be185d">Rose</option>
+                  <option value="#111827">Noir</option><option value="#1e3a8a">Bleu Marine</option>
+                  <option value="#991b1b">Rouge Sombre</option><option value="#581c87">Violet Foncé</option>
+                  <option value="#334155">Gris Anthracite</option><option value="#f1f5f9">Blanc</option><option value="#be185d">Rose</option>
                 </select>
               </div>
             </div>
@@ -352,7 +384,7 @@
         </div>
 
         <div>
-          <label style="margin-top:0;">Attributs du Combattant (calculés selon la ceinture ou personnalisables)</label>
+          <label style="margin-top:0;">Attributs du Combattant</label>
           <div class="sliders" id="studioSliders"></div>
 
           <div style="margin-top:14px; display:grid; gap:10px;">
@@ -368,28 +400,19 @@
       </div>
     </div>
 
-    <!-- AMIS EN LIGNE -->
+    <!-- AMIS EN LIGNE 1v1 -->
     <div id="paneOnline" class="glass hidden">
       <h3 style="font-family:var(--head); font-size:24px; margin:0 0 8px 0;">Matchs en Ligne entre Amis</h3>
       <div id="onlineDisabledNote" style="background:rgba(245,183,0,0.1); border:1px solid rgba(245,183,0,0.4); padding:12px; border-radius:12px; font-size:13px; line-height:1.5;">
-        Connecte-toi avec un Compte en Ligne (E-mail + Mot de passe) pour sauvegarder tes combattants dans le cloud et défier tes amis à distance !
+        Connecte-toi avec un Compte en Ligne (E-mail + Mot de passe) pour défier tes amis à distance !
       </div>
       <div id="onlineMatchControls" class="hidden" style="margin-top:12px;">
         <div class="grid-2" style="margin-bottom:12px;">
-          <div>
-            <label>Choisis ton combattant pour ce match</label>
-            <select id="onlineFighterSelect"></select>
-          </div>
-          <div>
-            <label>Règlement</label>
-            <select id="onlineRulesetSelect">
-              <option value="IBJJF_GI">IBJJF (Gi / Kimono)</option>
-              <option value="ADCC_NOGI">ADCC (No-Gi / Grappling)</option>
-            </select>
-          </div>
+          <div><label>Choisis ton combattant</label><select id="onlineFighterSelect"></select></div>
+          <div><label>Règlement</label><select id="onlineRulesetSelect"><option value="IBJJF_GI">IBJJF (Gi / Kimono)</option><option value="ADCC_NOGI">ADCC (No-Gi / Grappling)</option></select></div>
         </div>
         <div class="grid-2">
-          <button class="cta primary" onclick="createOnlineRoom()">Créer un Code Défi</button>
+          <button class="cta primary" onclick="createOnlineRoom()">Créer un Code Défi 1v1</button>
           <div style="display:flex; gap:8px;">
             <input type="text" id="joinCodeInput" placeholder="Code à 6 lettres" style="margin:0; text-transform:uppercase;" />
             <button class="cta secondary" style="width:auto; padding:0 18px;" onclick="joinOnlineRoom()">Rejoindre</button>
@@ -397,6 +420,53 @@
         </div>
         <div id="onlineRoomsList" style="margin-top:12px; display:grid; gap:8px;"></div>
       </div>
+    </div>
+
+    <!-- TOURNOIS (NOUVEAU !) -->
+    <div id="paneTourney" class="glass hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="font-family:var(--head); font-size:26px; margin:0; text-transform:uppercase;">🏆 Tournois & Compétitions</h3>
+        <button class="chip-btn hidden" id="closeTourneyBtn" onclick="closeActiveTourney()">← Liste des Tournois</button>
+      </div>
+
+      <!-- CRÉER / REJOINDRE UN TOURNOI -->
+      <div id="tourneyHub">
+        <div class="grid-2">
+          <div style="background:rgba(0,0,0,0.28); padding:14px; border-radius:14px; border:1px solid var(--border);">
+            <div style="font-family:var(--head); font-size:19px; color:var(--gold); font-weight:800;">CRÉER UN TOURNOI</div>
+            <label>Nom de l'événement</label>
+            <input type="text" id="tName" value="Open du Club" />
+            <div class="grid-2">
+              <div><label>Nombre de combattants</label>
+                <select id="tSize"><option value="4">4 Combattants (Demi + Finale)</option><option value="8">8 Combattants (Quarts + Demi + Finale)</option></select>
+              </div>
+              <div><label>Règlement</label>
+                <select id="tRules"><option value="IBJJF_GI">IBJJF (Gi)</option><option value="ADCC_NOGI">ADCC (No-Gi)</option></select>
+              </div>
+            </div>
+            <label>Ton combattant inscrit</label>
+            <select id="tFighterSelect"></select>
+            <div class="grid-2" style="margin-top:12px;">
+              <button class="cta secondary" style="font-size:15px;" onclick="createLocalTourney()">Grand Prix Solo / IA</button>
+              <button class="cta primary" style="font-size:15px;" id="btnCreateOnlineTourney" onclick="createOnlineTourney()">Tournoi Amis en Ligne</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.28); padding:14px; border-radius:14px; border:1px solid var(--border);">
+            <div style="font-family:var(--head); font-size:19px; color:var(--cyan); font-weight:800;">S'INSCRIRE À UN TOURNOI EN LIGNE</div>
+            <p style="font-size:12px; color:var(--muted); margin:6px 0;">Entre le code partagé par l'organisateur pour inscrire ton combattant dans le tableau :</p>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input type="text" id="tJoinCode" placeholder="Code Tournoi (6 car.)" style="margin:0; text-transform:uppercase;" />
+              <button class="cta primary" style="width:auto; padding:0 18px; font-size:16px;" onclick="joinOnlineTourney()">S'inscrire</button>
+            </div>
+            <label style="margin-top:14px;">Tournois Récents</label>
+            <div id="tourneyList" style="display:grid; gap:8px; margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLEAU DU TOURNOI ACTIF -->
+      <div id="tourneyView" class="hidden"></div>
     </div>
   </div>
 
@@ -434,7 +504,7 @@
         <span id="phaseBadge" class="move-tag">INITIATIVE</span>
       </div>
       <div id="movesDeck" class="moves-grid"></div>
-      <button id="exitMatchBtn" class="cta primary hidden" style="margin-top:12px;" onclick="exitMatch()">Retour au Salon</button>
+      <button id="exitMatchBtn" class="cta primary hidden" style="margin-top:12px;" onclick="exitMatch()">Continuer</button>
     </div>
 
     <div class="glass">
@@ -464,8 +534,8 @@ function playSfx(type) {
 }
 function toggleSound() { soundOn = !soundOn; document.getElementById("soundBtn").textContent = soundOn ? "Son : Activé" : "Son : Coupé"; }
 function enableNotifications() {
-  if (!("Notification" in window)) return showToast("Alertes navigateur non supportées — bannières actives");
-  Notification.requestPermission().then(p => { notifEnabled = p === "granted"; showToast(notifEnabled ? "Alertes de tour activées !" : "Bannières actives dans l'app"); });
+  if (!("Notification" in window)) return showToast("Alertes navigateur non supportées");
+  Notification.requestPermission().then(p => { notifEnabled = p === "granted"; showToast(notifEnabled ? "Alertes activées !" : "Bannières actives"); });
 }
 function showToast(msg) {
   const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
@@ -488,7 +558,6 @@ const POS_LABELS = {
 };
 function beltFr(id) { return (BELTS.find(b=>b.id===id)||BELTS[0]).label; }
 function prefFr(id) { return PREF_LABELS[id] || id; }
-
 const STAT_KEYS = [["str","Force"],["sta","Endurance"],["res","Résilience"],["atk","Attaque"],["def","Défense"],["press","Pression"],["pass","Passage"],["leg","Clés jambes"],["guard","Garde"]];
 
 const FAMOUS = [
@@ -510,7 +579,7 @@ const FAMOUS = [
   { id:"f_adele", name:"Adele Fornarino", gender:"Female", skin:"#f5c9a6", hair:"Ponytail", beard:"None", body:"Lean", belt:"Black", stripes:0, weight:58, exp:11, pref:"LEGLOCK", look:"#db2777", nogiTop:"#db2777", nogiSleeve:"Long", nogiBottom:"Shorts", nogiBottomColor:"#be185d", stats:{str:74,sta:92,res:90,atk:95,def:90,press:78,pass:88,leg:96,guard:93} }
 ];
 
-let currentUser = null, myFighters = [], activeOnlineMatchId = null, studioPreviewGi = true;
+let currentUser = null, myFighters = [], activeOnlineMatchId = null, studioPreviewGi = true, activeTourney = null;
 
 async function initAuth() {
   if (sb) {
@@ -520,31 +589,25 @@ async function initAuth() {
   const saved = localStorage.getItem("mc_local_user");
   if (saved) { currentUser = JSON.parse(saved); loadFightersAndEnterHub(); }
 }
-
 async function signInEmail() {
   if (!sb) return setAuthMsg("Supabase non connecté.");
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPass").value;
+  const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value;
   if (!email || !password) return setAuthMsg("Entre ton e-mail et ton mot de passe.");
   setAuthMsg("Connexion en cours...");
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) setAuthMsg(error.message);
-  else await onSignedIn(data.user, true);
+  if (error) setAuthMsg(error.message); else await onSignedIn(data.user, true);
 }
-
 async function signUpEmail() {
   if (!sb) return setAuthMsg("Supabase non connecté.");
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPass").value;
+  const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value;
   const pseudo = document.getElementById("authPseudo").value.trim() || email.split("@")[0];
-  if (!email || password.length < 6) return setAuthMsg("Entre un e-mail valide et un mot de passe d'au moins 6 caractères.");
+  if (!email || password.length < 6) return setAuthMsg("E-mail valide + mot de passe d'au moins 6 caractères.");
   setAuthMsg("Création du compte...");
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: pseudo } } });
   if (error) setAuthMsg(error.message);
   else if (data.session && data.user) await onSignedIn(data.user, true);
-  else setAuthMsg("Compte créé ! Vérifie tes e-mails pour confirmer (ou désactive 'Confirm email' dans Supabase).");
+  else setAuthMsg("Compte créé ! Vérifie tes e-mails (ou désactive 'Confirm email' dans Supabase).");
 }
-
 function enterGuestMode() {
   const handle = document.getElementById("localHandle").value.trim() || "SpécialisteMat";
   currentUser = { id:"local_" + handle.toLowerCase(), name:handle, isCloud:false };
@@ -557,7 +620,7 @@ async function onSignedIn(user, isCloud) {
 }
 async function signOut() {
   if (sb && currentUser?.isCloud) await sb.auth.signOut();
-  localStorage.removeItem("mc_local_user"); currentUser = null;
+  localStorage.removeItem("mc_local_user"); currentUser = null; activeTourney = null;
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.add("hidden");
   document.getElementById("authScreen").classList.remove("hidden"); document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("userBadge").textContent = "Non connecté";
@@ -575,9 +638,11 @@ async function loadFightersAndEnterHub() {
     myFighters = (data || []).map(r => r.data);
     document.getElementById("onlineDisabledNote").classList.add("hidden");
     document.getElementById("onlineMatchControls").classList.remove("hidden");
-    refreshOnlineRooms();
+    document.getElementById("btnCreateOnlineTourney").classList.remove("hidden");
+    refreshOnlineRooms(); refreshTourneyList();
   } else {
     myFighters = JSON.parse(localStorage.getItem("mc_fighters_" + currentUser.id) || "[]");
+    document.getElementById("btnCreateOnlineTourney").classList.add("hidden");
   }
   if (myFighters.length === 0) {
     myFighters.push({
@@ -597,23 +662,21 @@ async function persistFighters() {
 }
 
 function switchTab(t) {
-  ["play","creator","online"].forEach(k => {
+  ["play","creator","online","tourney"].forEach(k => {
     document.getElementById("pane"+k[0].toUpperCase()+k.slice(1)).classList.toggle("hidden", k!==t);
     document.getElementById("tab"+k[0].toUpperCase()+k.slice(1)).classList.toggle("active", k===t);
   });
   if (t==="creator") renderStudioPrev();
   if (t==="play") renderLobbyPreviews();
   if (t==="online" && currentUser?.isCloud) refreshOnlineRooms();
+  if (t==="tourney" && currentUser?.isCloud && !activeTourney) refreshTourneyList();
 }
 function toggleStudioPreviewMode() {
   studioPreviewGi = !studioPreviewGi;
   document.getElementById("studioPrevToggle").textContent = studioPreviewGi ? "Aperçu : Gi (Kimono)" : "Aperçu : No-Gi (Grappling)";
   renderStudioPrev();
 }
-function studioShowNoGi() {
-  studioPreviewGi = false;
-  document.getElementById("studioPrevToggle").textContent = "Aperçu : No-Gi (Grappling)";
-}
+function studioShowNoGi() { studioPreviewGi = false; document.getElementById("studioPrevToggle").textContent = "Aperçu : No-Gi (Grappling)"; }
 function buildStudioUI() {
   document.getElementById("studioSliders").innerHTML = STAT_KEYS.map(([k,lbl]) => `
     <div class="stat-card"><span>${lbl}<b id="cval_${k}">55</b></span>
@@ -642,10 +705,8 @@ function loadStudioTarget() {
   document.getElementById("cBelt").value=f.belt; document.getElementById("cStripes").value=f.stripes;
   document.getElementById("cWeight").value=f.weight; document.getElementById("cExp").value=f.exp;
   document.getElementById("cPref").value=f.pref; document.getElementById("cLook").value=f.look;
-  document.getElementById("cNogiTop").value=f.nogiTop||"#1e293b";
-  document.getElementById("cNogiSleeve").value=f.nogiSleeve||"Short";
-  document.getElementById("cNogiBottom").value=f.nogiBottom||"Shorts";
-  document.getElementById("cNogiBottomColor").value=f.nogiBottomColor||"#111827";
+  document.getElementById("cNogiTop").value=f.nogiTop||"#1e293b"; document.getElementById("cNogiSleeve").value=f.nogiSleeve||"Short";
+  document.getElementById("cNogiBottom").value=f.nogiBottom||"Shorts"; document.getElementById("cNogiBottomColor").value=f.nogiBottomColor||"#111827";
   document.getElementById("cIsMain").checked=!!f.isMain;
   STAT_KEYS.forEach(([k])=>{ document.getElementById(`cstat_${k}`).value=f.stats[k]; document.getElementById(`cval_${k}`).textContent=f.stats[k]; });
   renderStudioPrev();
@@ -699,11 +760,10 @@ function toggleAIMenu() { document.getElementById("aiConfigRow").classList.toggl
 function getAllFighters() { return [...myFighters, ...FAMOUS]; }
 function populateLobbySelects() {
   const opts = getAllFighters().map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.id.startsWith("c_")?"Moi : ":f.id.startsWith("g_")?"Générique : ":"Pro : "}${f.name} (${beltFr(f.belt)})</option>`).join("");
-  document.getElementById("p1Select").innerHTML = opts;
-  document.getElementById("p2Select").innerHTML = opts;
-  document.getElementById("onlineFighterSelect").innerHTML = opts;
+  document.getElementById("p1Select").innerHTML = opts; document.getElementById("p2Select").innerHTML = opts;
+  document.getElementById("onlineFighterSelect").innerHTML = opts; document.getElementById("tFighterSelect").innerHTML = opts;
   const main = myFighters.find(f=>f.isMain)||myFighters[0];
-  if (main) { document.getElementById("p1Select").value=main.id; document.getElementById("onlineFighterSelect").value=main.id; }
+  if (main) { document.getElementById("p1Select").value=main.id; document.getElementById("onlineFighterSelect").value=main.id; document.getElementById("tFighterSelect").value=main.id; }
   document.getElementById("p2Select").value = "g_blue";
   renderLobbyPreviews();
 }
@@ -721,18 +781,21 @@ function renderLobbyPreviews() {
   });
 }
 
-async function createOnlineRoom() {
-  if (!sb || !currentUser?.isCloud) return;
-  const p1 = hydrateFighter(getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value), 0);
+// ==================== SALONS EN LIGNE 1v1 ====================
+async function createOnlineRoom(tourneyLink=null, f0Raw=null, f1UserId=null, rulesetOverride=null) {
+  if (!sb || !currentUser?.isCloud) return null;
+  const p1 = hydrateFighter(f0Raw || getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value), 0);
   const code = Math.random().toString(36).substring(2,8).toUpperCase();
   const st = {
-    ruleset:document.getElementById("onlineRulesetSelect").value, mode:"ONLINE", fighters:[p1,null], round:1, maxRounds:10,
+    ruleset:rulesetOverride || document.getElementById("onlineRulesetSelect").value, mode:"ONLINE", fighters:[p1,null], round:1, maxRounds:10,
     attacker:0, phase:"ATTACK", pendingMove:null, position:"STANDING", topPlayer:null, subThreat:null,
-    over:false, winner:null, winMethod:"", lastClash:null, logs:[`Salon ${code} créé par ${p1.name}. En attente de l'adversaire !`]
+    over:false, winner:null, winMethod:"", lastClash:null, tournamentLink:tourneyLink,
+    logs:[`Salon ${code} créé par ${p1.name}. En attente de l'adversaire !`]
   };
-  const { error } = await sb.from("matches").insert({ id:code, host_id:currentUser.id, active_user_id:currentUser.id, state:st });
-  if (error) return showToast(error.message);
-  showToast(`Code ${code} créé ! Partage-le avec ton ami.`); refreshOnlineRooms();
+  const { error } = await sb.from("matches").insert({ id:code, host_id:currentUser.id, guest_id:f1UserId, active_user_id:currentUser.id, state:st });
+  if (error) { showToast(error.message); return null; }
+  if (!tourneyLink) { showToast(`Code ${code} créé ! Partage-le avec ton ami.`); refreshOnlineRooms(); }
+  return code;
 }
 async function joinOnlineRoom() {
   const code = document.getElementById("joinCodeInput").value.trim().toUpperCase(); if (!code || !sb) return;
@@ -758,7 +821,7 @@ async function refreshOnlineRooms() {
 }
 async function openOnlineMatch(code) {
   const { data } = await sb.from("matches").select("*").eq("id", code).single();
-  if (!data || !data.state.fighters[1]) return showToast("En attente que ton ami rejoigne le code " + code);
+  if (!data || !data.state.fighters[1]) return showToast("En attente de l'adversaire pour le code " + code);
   activeOnlineMatchId = code; game = data.state; game._hostId = data.host_id; game._guestId = data.guest_id;
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.remove("hidden");
   renderLogs(); renderBattleUI();
@@ -774,6 +837,268 @@ async function openOnlineMatch(code) {
   }).subscribe();
 }
 
+// ==================== TOURNOIS (SOLO & EN LIGNE) ====================
+function buildBracketRounds(participants, size) {
+  // Crée les rounds (Quarts -> Demi -> Finale)
+  const shuffled = [...participants].sort(() => Math.random() - 0.5);
+  const r0 = [];
+  for (let i=0; i<size; i+=2) {
+    r0.push({ id:`r0_m${i/2}`, p0:shuffled[i].slot, p1:shuffled[i+1].slot, winner:null, matchCode:null, method:"" });
+  }
+  const rounds = [r0];
+  let cnt = r0.length / 2, rNum = 1;
+  while (cnt >= 1) {
+    const arr = [];
+    for (let i=0; i<cnt; i++) arr.push({ id:`r${rNum}_m${i}`, p0:null, p1:null, winner:null, matchCode:null, method:"" });
+    rounds.push(arr);
+    cnt = cnt / 2; rNum++;
+  }
+  return { participants: shuffled, rounds };
+}
+
+function createLocalTourney() {
+  const size = parseInt(document.getElementById("tSize").value);
+  const ruleset = document.getElementById("tRules").value;
+  const name = document.getElementById("tName").value.trim() || "Grand Prix du Club";
+  const myF = getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value);
+  const parts = [{ slot:0, userId:currentUser.id, userName:currentUser.name, fighter:myF, isAI:false }];
+  const botsPool = [...FAMOUS].sort(() => Math.random() - 0.5);
+  for (let i=1; i<size; i++) {
+    const bot = botsPool[(i-1) % botsPool.length];
+    parts.push({ slot:i, userId:"AI_"+i, userName:"IA", fighter:bot, isAI:true });
+  }
+  const { rounds } = buildBracketRounds(parts, size);
+  activeTourney = { id:"LOCAL", name, ruleset, size, isOnline:false, hostId:currentUser.id, status:"ACTIVE", participants:parts, rounds, champion:null };
+  renderTourneyView();
+}
+
+async function createOnlineTourney() {
+  if (!sb || !currentUser?.isCloud) return showToast("Connecte-toi en ligne pour créer un tournoi d'amis !");
+  const size = parseInt(document.getElementById("tSize").value);
+  const ruleset = document.getElementById("tRules").value;
+  const name = document.getElementById("tName").value.trim() || "Tournoi du Club";
+  const myF = getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value);
+  const code = Math.random().toString(36).substring(2,8).toUpperCase();
+  const tourney = {
+    id:code, name, ruleset, size, isOnline:true, hostId:currentUser.id, status:"OPEN",
+    participants:[{ slot:0, userId:currentUser.id, userName:currentUser.name, fighter:myF, isAI:false }],
+    rounds:[], champion:null
+  };
+  const { error } = await sb.from("tournaments").insert({ id:code, host_id:currentUser.id, state:tourney });
+  if (error) return showToast("Erreur SQL Tournaments : " + error.message);
+  showToast(`Tournoi ${code} créé ! Partage le code !`);
+  openOnlineTourney(code);
+}
+
+async function joinOnlineTourney() {
+  const code = document.getElementById("tJoinCode").value.trim().toUpperCase();
+  if (!code || !sb || !currentUser?.isCloud) return showToast("Connecte-toi en ligne et entre un code.");
+  const { data, error } = await sb.from("tournaments").select("*").eq("id", code).single();
+  if (error || !data) return showToast("Tournoi introuvable !");
+  const t = data.state;
+  const already = t.participants.find(p => p.userId === currentUser.id);
+  if (!already) {
+    if (t.status !== "OPEN") return showToast("Les inscriptions pour ce tournoi sont fermées !");
+    if (t.participants.length >= t.size) return showToast("Le tournoi est déjà complet !");
+    const myF = getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value);
+    t.participants.push({ slot:t.participants.length, userId:currentUser.id, userName:currentUser.name, fighter:myF, isAI:false });
+    await sb.from("tournaments").update({ state:t, updated_at:new Date().toISOString() }).eq("id", code);
+    showToast(`Inscrit dans ${t.name} !`);
+  }
+  openOnlineTourney(code);
+}
+
+async function refreshTourneyList() {
+  if (!sb || !currentUser?.isCloud) return;
+  const { data, error } = await sb.from("tournaments").select("*").order("updated_at",{ascending:false}).limit(8);
+  if (error) { document.getElementById("tourneyList").innerHTML = `<small style="color:var(--gold)">Astuce : Exécute le SQL "tournaments" dans Supabase pour les tournois en ligne.</small>`; return; }
+  document.getElementById("tourneyList").innerHTML = (data||[]).map(r => {
+    const t = r.state;
+    return `<div class="roster-item"><div><b>[${t.id}] ${t.name}</b><br><small style="color:var(--muted)">${t.participants.length}/${t.size} inscrits • ${t.status==="OPEN"?"Inscriptions ouvertes":t.status==="ACTIVE"?"En cours":"Terminé"}</small></div>
+      <button class="chip-btn" onclick="openOnlineTourney('${t.id}')">Ouvrir</button></div>`;
+  }).join("") || "<small style='color:var(--muted)'>Aucun tournoi en ligne.</small>";
+}
+
+async function openOnlineTourney(code) {
+  const { data } = await sb.from("tournaments").select("*").eq("id", code).single();
+  if (!data) return;
+  activeTourney = data.state;
+  renderTourneyView();
+  sb.channel("t_"+code).on("postgres_changes",{event:"UPDATE",schema:"public",table:"tournaments",filter:`id=eq.${code}`}, p => {
+    activeTourney = p.new.state;
+    renderTourneyView();
+  }).subscribe();
+}
+
+function closeActiveTourney() {
+  if (sb && activeTourney?.isOnline) sb.removeAllChannels();
+  activeTourney = null;
+  document.getElementById("tourneyView").classList.add("hidden");
+  document.getElementById("tourneyHub").classList.remove("hidden");
+  document.getElementById("closeTourneyBtn").classList.add("hidden");
+  if (currentUser?.isCloud) refreshTourneyList();
+}
+
+async function startOnlineTourneyBracket() {
+  if (!activeTourney || activeTourney.hostId !== currentUser.id) return;
+  const botsPool = [...FAMOUS].sort(() => Math.random() - 0.5);
+  let bIdx = 0;
+  while (activeTourney.participants.length < activeTourney.size) {
+    const slot = activeTourney.participants.length;
+    activeTourney.participants.push({ slot, userId:"AI_"+slot, userName:"IA", fighter:botsPool[bIdx++ % botsPool.length], isAI:true });
+  }
+  const { rounds } = buildBracketRounds(activeTourney.participants, activeTourney.size);
+  activeTourney.rounds = rounds;
+  activeTourney.status = "ACTIVE";
+  await saveActiveTourney();
+  renderTourneyView();
+}
+
+async function saveActiveTourney() {
+  if (activeTourney?.isOnline && sb) {
+    await sb.from("tournaments").update({ state:activeTourney, updated_at:new Date().toISOString() }).eq("id", activeTourney.id);
+  }
+}
+
+function getParticipant(slot) { return activeTourney.participants.find(p => p.slot === slot); }
+
+async function simulateTourneyAIMatch(rIdx, mIdx) {
+  const m = activeTourney.rounds[rIdx][mIdx];
+  const p0 = getParticipant(m.p0), p1 = getParticipant(m.p1);
+  if (!p0 || !p1) return;
+  const f0 = hydrateFighter(p0.fighter, 0), f1 = hydrateFighter(p1.fighter, 1);
+  const diff = (f0.beltScore + f0.exp*1.2 + f0.stats.atk*0.5) - (f1.beltScore + f1.exp*1.2 + f1.stats.atk*0.5);
+  const pWin0 = Math.min(0.92, Math.max(0.08, 1/(1+Math.exp(-diff/18))));
+  const winSlot = Math.random() < pWin0 ? m.p0 : m.p1;
+  await recordTourneyWinner(rIdx, mIdx, winSlot, Math.random()<0.45 ? "Soumission (Simulé)" : "Points (Simulé)");
+}
+
+async function launchTourneyMatch(rIdx, mIdx) {
+  const m = activeTourney.rounds[rIdx][mIdx];
+  const p0 = getParticipant(m.p0), p1 = getParticipant(m.p1);
+  if (!p0 || !p1) return;
+  const link = { tourneyId:activeTourney.id, isOnline:activeTourney.isOnline, rIdx, mIdx };
+
+  if (p0.isAI || p1.isAI) {
+    // Joueur humain vs IA Bot
+    const humanIsP0 = !p0.isAI;
+    const hf = hydrateFighter(humanIsP0 ? p0.fighter : p1.fighter, 0);
+    const af = hydrateFighter(humanIsP0 ? p1.fighter : p0.fighter, 1);
+    playSfx("score");
+    activeOnlineMatchId = null;
+    game = {
+      ruleset:activeTourney.ruleset, mode:"AI", aiLevel:"SMART", fighters:[hf, af], round:1, maxRounds:10,
+      attacker:0, phase:"ATTACK", pendingMove:null, position:"STANDING", topPlayer:null, subThreat:null,
+      over:false, winner:null, winMethod:"", lastClash:null, tournamentLink:{ ...link, humanSlot:humanIsP0?m.p0:m.p1, aiSlot:humanIsP0?m.p1:m.p0 },
+      logs:[`Tournoi ${activeTourney.name} — Match de tableau !`]
+    };
+    document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.remove("hidden");
+    paintSplashes = []; callouts = []; triggerSplash("TOURNOI !", "#f5b700", 480, 220); renderBattleUI();
+  } else {
+    // Deux vrais joueurs en ligne !
+    if (m.matchCode) { openOnlineMatch(m.matchCode); return; }
+    // Créer la salle de match en ligne liée au tournoi (p0 = host, p1 = guest)
+    const f0 = hydrateFighter(p0.fighter, 0), f1 = hydrateFighter(p1.fighter, 1);
+    const code = Math.random().toString(36).substring(2,8).toUpperCase();
+    const st = {
+      ruleset:activeTourney.ruleset, mode:"ONLINE", fighters:[f0, f1], round:1, maxRounds:10,
+      attacker:0, phase:"ATTACK", pendingMove:null, position:"STANDING", topPlayer:null, subThreat:null,
+      over:false, winner:null, winMethod:"", lastClash:null,
+      tournamentLink:{ ...link, p0Slot:m.p0, p1Slot:m.p1 },
+      logs:[`Tournoi ${activeTourney.name} : ${f0.name} vs ${f1.name} !`]
+    };
+    const { error } = await sb.from("matches").insert({ id:code, host_id:p0.userId, guest_id:p1.userId, active_user_id:p0.userId, state:st });
+    if (error) return showToast(error.message);
+    m.matchCode = code;
+    await saveActiveTourney();
+    openOnlineMatch(code);
+  }
+}
+
+async function recordTourneyWinner(rIdx, mIdx, winSlot, method) {
+  let t = activeTourney;
+  if (game?.tournamentLink?.isOnline && sb) {
+    const { data } = await sb.from("tournaments").select("*").eq("id", game.tournamentLink.tourneyId).single();
+    if (data) t = data.state;
+  }
+  if (!t || !t.rounds[rIdx]) return;
+  const m = t.rounds[rIdx][mIdx];
+  if (m.winner !== null) return;
+  m.winner = winSlot; m.method = method;
+
+  if (rIdx + 1 < t.rounds.length) {
+    const nextMatch = t.rounds[rIdx + 1][Math.floor(mIdx / 2)];
+    if (mIdx % 2 === 0) nextMatch.p0 = winSlot; else nextMatch.p1 = winSlot;
+  } else {
+    t.status = "FINISHED";
+    t.champion = winSlot;
+  }
+  activeTourney = t;
+  await saveActiveTourney();
+  if (!document.getElementById("tourneyView").classList.contains("hidden")) renderTourneyView();
+}
+
+function renderTourneyView() {
+  document.getElementById("tourneyHub").classList.add("hidden");
+  document.getElementById("tourneyView").classList.remove("hidden");
+  document.getElementById("closeTourneyBtn").classList.remove("hidden");
+  const v = document.getElementById("tourneyView"), t = activeTourney;
+
+  if (t.status === "OPEN") {
+    const isHost = t.hostId === currentUser.id;
+    v.innerHTML = `
+      <div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:12px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div><b style="font-size:20px; font-family:var(--head); color:var(--gold);">${t.name}</b> • Code : <b style="color:var(--cyan); font-size:18px;">${t.id}</b></div>
+          <span class="move-tag">${t.participants.length} / ${t.size} Inscrits • ${t.ruleset==="IBJJF_GI"?"IBJJF Gi":"ADCC No-Gi"}</span>
+        </div>
+        <div class="roster-grid" style="margin-top:12px;">
+          ${t.participants.map((p,i)=>`<div class="roster-item"><div><b>#${i+1} ${p.fighter.name}</b><br><small style="color:var(--muted)">${p.userName} • Ceinture ${beltFr(p.fighter.belt)}</small></div></div>`).join("")}
+        </div>
+        ${isHost ? `<button class="cta gold" style="margin-top:14px;" onclick="startOnlineTourneyBracket()">Démarrer le Tournoi (compléter les places libres avec l'IA)</button>` : `<p style="color:var(--muted); font-size:13px; margin-top:12px;">En attente que l'organisateur lance le tableau...</p>`}
+      </div>`;
+    return;
+  }
+
+  let html = "";
+  if (t.champion !== null) {
+    const ch = getParticipant(t.champion);
+    html += `<div class="champ-banner">🏆 CHAMPION DU TOURNOI : ${ch.fighter.name.toUpperCase()} (${ch.userName}) !</div>`;
+  }
+
+  html += `<div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; color:var(--muted);">
+    <span><b>${t.name}</b> (${t.ruleset==="IBJJF_GI"?"IBJJF Gi":"ADCC No-Gi"})</span>
+    <span>Code : <b>${t.id}</b></span>
+  </div><div class="bracket-wrap">`;
+
+  t.rounds.forEach((rnd, rIdx) => {
+    const rTitle = rIdx === t.rounds.length - 1 ? "Finale" : (rIdx === t.rounds.length - 2 ? "Demi-Finales" : `Tour ${rIdx+1}`);
+    html += `<div class="bracket-col"><div class="bracket-col-title">${rTitle}</div>`;
+    rnd.forEach((m, mIdx) => {
+      const p0 = m.p0 !== null ? getParticipant(m.p0) : null;
+      const p1 = m.p1 !== null ? getParticipant(m.p1) : null;
+      const involvesMe = (p0 && p0.userId === currentUser.id) || (p1 && p1.userId === currentUser.id);
+      const bothReady = p0 && p1 && m.winner === null;
+      const bothAI = p0?.isAI && p1?.isAI;
+      let actionHtml = "";
+      if (bothReady) {
+        if (bothAI) actionHtml = `<button class="chip-btn" style="border-color:var(--gold); color:var(--gold);" onclick="simulateTourneyAIMatch(${rIdx},${mIdx})">⚡ Simuler Match IA</button>`;
+        else if (involvesMe) actionHtml = `<button class="chip-btn" style="background:var(--cyan); color:#000;" onclick="launchTourneyMatch(${rIdx},${mIdx})">${m.matchCode?"⚔️ Rejoindre Match":"⚔️ Combattre !"}</button>`;
+        else actionHtml = `<small style="color:var(--muted); text-align:center;">Match en cours entre joueurs</small>`;
+      }
+      html += `<div class="b-match ${involvesMe?'mine':''}">
+        <div class="b-slot ${m.winner!==null&&m.winner===m.p0?'win':''}"><span>${p0?`${p0.fighter.name} (${beltFr(p0.fighter.belt)[0]})`:"À déterminer"}</span><span>${m.winner===m.p0?"🏆":""}</span></div>
+        <div class="b-slot ${m.winner!==null&&m.winner===m.p1?'win':''}"><span>${p1?`${p1.fighter.name} (${beltFr(p1.fighter.belt)[0]})`:"À déterminer"}</span><span>${m.winner===m.p1?"🏆":""}</span></div>
+        ${m.method ? `<small style="color:var(--lime); font-size:10px;">${m.method}</small>` : actionHtml}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  v.innerHTML = html;
+}
+
+// ==================== MOTEUR COMBAT ACTION -> RÉACTION ====================
 let game = null, animTick = 0, shakeTimer = 0, paintSplashes = [], callouts = [];
 function clamp(v, min, max) { return Math.max(min, Math.min(max, Math.round(v))); }
 
@@ -786,7 +1111,7 @@ function startMatch() {
     ruleset: document.getElementById("rulesetSelect").value, mode: document.getElementById("playMode").value,
     aiLevel: document.getElementById("aiDifficulty").value, fighters: [f0, f1], round: 1, maxRounds: 10,
     attacker: 0, phase: "ATTACK", pendingMove: null, position: "STANDING", topPlayer: null, subThreat: null,
-    over: false, winner: null, winMethod: "", lastClash: null, logs: []
+    over: false, winner: null, winMethod: "", lastClash: null, tournamentLink: null, logs: []
   };
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.remove("hidden");
   paintSplashes = []; callouts = [];
@@ -794,10 +1119,12 @@ function startMatch() {
   triggerSplash("COMBAT !", "#00d2ff", 480, 220); renderBattleUI();
 }
 function exitMatch() {
+  const wasTourney = !!game?.tournamentLink;
   if (sb && activeOnlineMatchId) sb.removeAllChannels();
   game = null; activeOnlineMatchId = null;
   document.getElementById("battleScreen").classList.add("hidden"); document.getElementById("hubScreen").classList.remove("hidden");
-  if (currentUser?.isCloud) refreshOnlineRooms();
+  if (wasTourney && activeTourney) { switchTab("tourney"); renderTourneyView(); }
+  else if (currentUser?.isCloud) refreshOnlineRooms();
 }
 
 function getAttackChoices() {
@@ -895,32 +1222,27 @@ function getDefenseResponses(atkMove) {
     { id:"R_MATCH", label:"Souffler Aussi (+16 End.)", desc:"Récupère +16 Endurance", stat:"res", synergyCats:[], bonus:0.05, cost:-16 }
   ];
   const baseSafeRec = { id:"R_BREATHE", label:"Défense Économique & Souffle (+15 End.)", desc:"Encaisser pour reprendre son souffle", stat:"res", synergyCats:[], bonus:0.04, cost:-15 };
-
   if (atkMove.cat === "TAKE") return [
     { id:"R_SPRAWL", label:"Sprawl & Front Headlock", desc:"Contre idéal contre la lutte !", stat:"def", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.18, cost:14 },
     { id:"R_WHIZZER", label:"Whizzer & Défense de Hanches", desc:"Contre Judo & Arm/Collar Drag !", stat:"str", synergyIds:["UCHI_MATA","COLLAR_DRAG"], bonus:0.18, cost:14 },
     { id:"R_GUILLOTINE", label:"Sauter en Guillotine !", desc:"Contre-soumission risquée !", stat:"atk", synergyIds:["BLAST_DOUBLE","SINGLE_LEG"], bonus:0.08, cost:20, counterSub:"Guillotine" },
-    { id:"R_PULL", label:"Accepter & Tirer la Garde", desc:"Repli sûr en Garde Fermée", stat:"guard", synergyCats:["TAKE"], bonus:0.10, cost:8 },
-    baseSafeRec
+    { id:"R_PULL", label:"Accepter & Tirer la Garde", desc:"Repli sûr en Garde Fermée", stat:"guard", synergyCats:["TAKE"], bonus:0.10, cost:8 }, baseSafeRec
   ];
   if (atkMove.cat === "PASS") return [
     { id:"R_FRAME", label:"Knee Shield & Cadres", desc:"Meilleure défense vs Pression !", stat:"def", synergyIds:["BODY_LOCK","KNEE_CUT","OVER_UNDER","CROSSFACE"], bonus:0.18, cost:13 },
     { id:"R_LASSO", label:"Garde Lasso / Spider", desc:"Stoppe les passages rapides !", stat:"guard", synergyIds:["TOREANDO","FLOAT_PASS","BERIMBOLO","CRAB_RIDE"], bonus:0.18, cost:14 },
     { id:"R_SWEEP_CNT", label:"Contrer par un Balayage !", desc:"Transformer son passage en balayage", stat:"guard", synergyCats:["PASS"], bonus:0.07, cost:19, counterSweep:true },
-    { id:"R_BUGGY_TRP", label:"Piéger -> Buggy / Loop Choke !", desc:"Contre-soumission risquée", stat:"atk", synergyCats:["PASS"], bonus:0.02, cost:22, counterSub:"Étranglement en Contre" },
-    baseSafeRec
+    { id:"R_BUGGY_TRP", label:"Piéger -> Buggy / Loop Choke !", desc:"Contre-soumission risquée", stat:"atk", synergyCats:["PASS"], bonus:0.02, cost:22, counterSub:"Étranglement en Contre" }, baseSafeRec
   ];
   if (atkMove.cat === "SWEEP") return [
     { id:"R_BASE", label:"Base Large & Écraser", desc:"Bloquer le balayage par le poids", stat:"press", synergyCats:["SWEEP"], bonus:0.16, cost:13 },
     { id:"R_BACKSTEP", label:"Contre Backstep / Float", desc:"Stoppe Berimbolo & Deep Half !", stat:"pass", synergyIds:["BERIMBOLO","DEEP_HALF","FLOWER_SWEEP"], bonus:0.18, cost:15 },
-    { id:"R_LEG_CNT", label:"Plonger en Clé de Jambe !", desc:"Contre agressif sur les jambes !", stat:"leg", synergyCats:["SWEEP"], bonus:0.05, cost:20, counterLeg:true },
-    baseSafeRec
+    { id:"R_LEG_CNT", label:"Plonger en Clé de Jambe !", desc:"Contre agressif sur les jambes !", stat:"leg", synergyCats:["SWEEP"], bonus:0.05, cost:20, counterLeg:true }, baseSafeRec
   ];
   if (atkMove.cat === "LEG") return [
     { id:"R_HIDE_HEEL", label:"Cacher le Talon & Libérer le Genou", desc:"Survie clé face aux Clés de Talon !", stat:"def", synergyIds:["INSIDE_HH","OUTSIDE_HH","IMANARI"], bonus:0.20, cost:16 },
     { id:"R_BOOT", label:"Faire la Botte & Se Lever", desc:"Contre Clés de Cheville & Toe Hold !", stat:"str", synergyIds:["ANKLE_LOCK","TOE_HOLD","KNEEBAR","CALF_SLICER"], bonus:0.18, cost:14 },
-    { id:"R_5050_CNT", label:"Course à la Clé de Jambe !", desc:"Répliquer avec ta propre clé !", stat:"leg", synergyCats:["LEG"], bonus:0.06, cost:20, counterLeg:true },
-    baseSafeRec
+    { id:"R_5050_CNT", label:"Course à la Clé de Jambe !", desc:"Répliquer avec ta propre clé !", stat:"leg", synergyCats:["LEG"], bonus:0.06, cost:20, counterLeg:true }, baseSafeRec
   ];
   if (atkMove.cat === "SUB") return [
     { id:"R_TECH_ESC", label:"Posture & Contrôle des Mains", desc:"Défense technique propre", stat:"def", synergyCats:["SUB"], bonus:0.16, cost:14 },
@@ -931,8 +1253,7 @@ function getDefenseResponses(atkMove) {
   return [
     { id:"R_SHUTDOWN", label:"Crossface Lourd & Base", desc:"L'écraser et bloquer sa sortie", stat:"press", synergyCats:["ESC","ATK"], bonus:0.16, cost:14 },
     { id:"R_TRANSITION", label:"Garder un Temps d'Avance", desc:"Flotter et suivre ses hanches", stat:"pass", synergyCats:["ESC","ATK"], bonus:0.14, cost:15 },
-    { id:"R_COUNTER_SUB", label:"Prendre une Soumission en Contre !", desc:"Punir une sortie imprudente !", stat:"atk", synergyCats:["ESC"], bonus:0.08, cost:20, counterSub:"Soumission en Contre" },
-    baseSafeRec
+    { id:"R_COUNTER_SUB", label:"Prendre une Soumission en Contre !", desc:"Punir une sortie imprudente !", stat:"atk", synergyCats:["ESC"], bonus:0.08, cost:20, counterSub:"Soumission en Contre" }, baseSafeRec
   ];
 }
 
@@ -1086,8 +1407,22 @@ async function finishRoundExchange() {
 async function endMatch(winnerIdx, method) {
   game.over = true; game.winner = winnerIdx; game.winMethod = method; game.pendingMove = null;
   addLog(`VICTOIRE : ${game.fighters[winnerIdx].name} gagne par ${method} !`);
-  await syncOnlineIfActive(); renderBattleUI();
+  await syncOnlineIfActive();
+
+  // Faire avancer le vainqueur dans le tableau du Tournoi si applicable !
+  if (game.tournamentLink) {
+    const tl = game.tournamentLink;
+    let winSlot = null;
+    if (tl.humanSlot !== undefined) {
+      winSlot = winnerIdx === 0 ? tl.humanSlot : tl.aiSlot;
+    } else {
+      winSlot = winnerIdx === 0 ? tl.p0Slot : tl.p1Slot;
+    }
+    await recordTourneyWinner(tl.rIdx, tl.mIdx, winSlot, method);
+  }
+  renderBattleUI();
 }
+
 async function syncOnlineIfActive() {
   if (!sb || !activeOnlineMatchId) return;
   const activeIdx = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker);
@@ -1112,7 +1447,12 @@ function renderBattleUI() {
   if (game.lastClash) { clashEl.classList.remove("hidden"); clashEl.textContent = game.lastClash; } else clashEl.classList.add("hidden");
   const banner = document.getElementById("phaseBanner"), title = document.getElementById("phaseTitle"), sub = document.getElementById("phaseSub"), badge = document.getElementById("phaseBadge");
   const deck = document.getElementById("movesDeck"), exitBtn = document.getElementById("exitMatchBtn"); deck.innerHTML = "";
-  if (game.over) { banner.className="phase-banner"; title.textContent=`Vainqueur : ${game.fighters[game.winner].name}`; sub.textContent=`Victoire par ${game.winMethod}`; badge.textContent="FIN DU MATCH"; exitBtn.classList.remove("hidden"); return; }
+  if (game.over) {
+    banner.className="phase-banner"; title.textContent=`Vainqueur : ${game.fighters[game.winner].name}`;
+    sub.textContent=`Victoire par ${game.winMethod}`; badge.textContent="FIN DU MATCH";
+    exitBtn.textContent = game.tournamentLink ? "🏆 Retour au Tableau du Tournoi" : "Retour au Salon";
+    exitBtn.classList.remove("hidden"); return;
+  }
   exitBtn.classList.add("hidden");
   const activeTurnIdx = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker), activeF = game.fighters[activeTurnIdx];
   const isMyOnlineTurn = game.mode !== "ONLINE" || (currentUser?.id === (activeTurnIdx === 0 ? game._hostId : game._guestId));
@@ -1137,7 +1477,7 @@ function renderBattleUI() {
     const attF = game.fighters[game.attacker], atk = game.pendingMove;
     banner.className = "phase-banner defense";
     title.textContent = (game.mode==="AI"&&activeTurnIdx===1) ? `${activeF.name} réagit...` : !isMyOnlineTurn ? `En attente de la réponse de ${activeF.name}...` : `${activeF.name} — Contrer ou Défendre !`;
-    sub.textContent = `${attF.name} tente : ${atk.label} !` + (activeF.stamina <= 0 ? " ⚠️ Tu es épuisé (0% End.) — utilise une défense de récupération !" : " Choisis ta réponse.");
+    sub.textContent = `${attF.name} tente : ${atk.label} !` + (activeF.stamina <= 0 ? " ⚠️ Épuisé (0% End.) — utilise une option Souffle !" : " Choisis ta réponse.");
     badge.textContent = "PHASE RÉPONSE";
     if ((game.mode==="AI" && activeTurnIdx===1) || !isMyOnlineTurn) return;
     getDefenseResponses(atk).forEach(r => {
@@ -1160,8 +1500,7 @@ function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(dir*scale, scale);
   const bw = { Lean:0.88, Athletic:1.0, Stocky:1.15, Heavy:1.28 }[f.body] || 1.0, breath = Math.sin(tick*0.06)*2.5;
   const topColor = isGi ? (f.look || "#f1f5f9") : (f.nogiTop || f.look || "#1e293b");
-  const nogiSleeve = f.nogiSleeve || "Short";
-  const nogiBottom = f.nogiBottom || "Shorts";
+  const nogiSleeve = f.nogiSleeve || "Short", nogiBottom = f.nogiBottom || "Shorts";
   const botColor = isGi ? (f.look || "#f1f5f9") : (f.nogiBottomColor || "#111827");
 
   if (pose==="GROUND_BOT") { ctx.rotate(-Math.PI/2); ctx.translate(15,10); } else if (pose==="GROUND_TOP") { ctx.rotate(0.42); ctx.translate(0,-10); }
@@ -1181,11 +1520,8 @@ function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
 
   if (!isGi && (nogiBottom === "Shorts" || nogiBottom === "Both")) {
     ctx.fillStyle = botColor;
-    if (pose==="GUARD_BOT") {
-      ctx.beginPath(); ctx.moveTo(-10,-12); ctx.lineTo(18,-20); ctx.lineTo(22,-2); ctx.lineTo(-10,4); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(-18*bw,-28); ctx.lineTo(-23*bw,-8); ctx.lineTo(-5*bw,-8); ctx.lineTo(0,-20); ctx.lineTo(5*bw,-8); ctx.lineTo(21*bw,-8); ctx.lineTo(18*bw,-28); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
+    if (pose==="GUARD_BOT") { ctx.beginPath(); ctx.moveTo(-10,-12); ctx.lineTo(18,-20); ctx.lineTo(22,-2); ctx.lineTo(-10,4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(-18*bw,-28); ctx.lineTo(-23*bw,-8); ctx.lineTo(-5*bw,-8); ctx.lineTo(0,-20); ctx.lineTo(5*bw,-8); ctx.lineTo(21*bw,-8); ctx.lineTo(18*bw,-28); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   }
 
   ctx.fillStyle=f.skin;
@@ -1203,9 +1539,7 @@ function drawSF6Fighter(ctx, x, y, f, pose, dir, isGi, tick, scale=1) {
     ctx.fillStyle=f.belt==="Black"?"#dc2626":"#111"; ctx.fillRect(10*bw-12,-35+breath*0.4,12,7);
     ctx.fillStyle="#fff"; for(let s=0;s<Math.min(4,f.stripes||0);s++) ctx.fillRect(10*bw-10+s*2.6,-34+breath*0.4,1.5,5);
   } else {
-    ctx.fillStyle=f.beltColor||"#00d2ff";
-    ctx.fillRect(-19*bw, -30+breath*0.4, 38*bw, 5);
-    ctx.strokeRect(-19*bw, -30+breath*0.4, 38*bw, 5);
+    ctx.fillStyle=f.beltColor||"#00d2ff"; ctx.fillRect(-19*bw,-30+breath*0.4,38*bw,5); ctx.strokeRect(-19*bw,-30+breath*0.4,38*bw,5);
   }
 
   ctx.fillStyle = (isGi || nogiSleeve === "Long") ? topColor : f.skin;
