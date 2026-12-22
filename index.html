@@ -46,6 +46,7 @@
   .roster-item{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .roster-item.main{border-color:var(--gold);background:rgba(245,183,0,0.08)}
   .roster-item.online-user{border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.06)}
+  .roster-item.finished-match{border-color:rgba(245,183,0,0.35);background:rgba(245,183,0,0.05)}
   .nogi-box{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,210,255,0.05);border:1px solid rgba(0,210,255,0.25)}
   .challenge-alert{background:linear-gradient(135deg,rgba(255,46,99,0.25),rgba(0,210,255,0.2));border:2px solid var(--gold);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
@@ -229,7 +230,7 @@
 
     <div id="paneOnline" class="glass hidden">
       <h3 style="font-family:var(--head);font-size:24px;margin:0 0 8px 0">Amis & Combattants en Ligne</h3>
-      <div id="onlineDisabledNote" style="background:rgba(245,183,0,0.1);border:1px solid rgba(245,183,0,0.4);padding:12px;border-radius:12px;font-size:13px;line-height:1.5">Connecte-toi avec un Compte en Ligne (E-mail + Mot de passe) pour voir les amis connectés et les défier en 1 clic !</div>
+      <div id="onlineDisabledNote" style="background:rgba(245,183,0,0.1);border:1px solid rgba(245,183,0,0.4);padding:12px;border-radius:12px;font-size:13px;line-height:1.5">Connecte-toi avec un Compte en Ligne (E-mail + Mot de passe) pour voir les amis connectés, les défier et voir tous les matchs !</div>
       <div id="onlineMatchControls" class="hidden" style="margin-top:12px">
         <div class="grid-2" style="margin-bottom:12px">
           <div><label>Ton combattant pour le défi</label><select id="onlineFighterSelect"></select></div>
@@ -237,7 +238,7 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
           <span style="font-family:var(--head);font-size:17px;color:var(--cyan);font-weight:700;text-transform:uppercase">Combattants Inscrits (Clique pour défier)</span>
-          <button class="chip-btn" onclick="refreshPlayersDirectory()">🔄 Actualiser</button>
+          <button class="chip-btn" onclick="refreshPlayersDirectory();refreshPublicMatches()">🔄 Actualiser</button>
         </div>
         <div id="onlinePlayersList" class="roster-grid" style="margin-top:8px"></div>
         <div class="grid-2" style="margin-top:16px">
@@ -246,7 +247,7 @@
             <div id="sentChallengesList" style="display:grid;gap:8px;margin-top:6px"></div>
           </div>
           <div>
-            <span style="font-family:var(--head);font-size:16px;color:var(--muted);font-weight:700;text-transform:uppercase">Ou via Code à 6 Lettres</span>
+            <span style="font-family:var(--head);font-size:16px;color:var(--muted);font-weight:700;text-transform:uppercase">Mes Matchs / Code 6 Lettres</span>
             <div style="display:flex;gap:8px;margin-top:6px">
               <button class="chip-btn" style="background:var(--cyan);color:#000;padding:10px 14px" onclick="createOnlineRoom()">+ Code</button>
               <input type="text" id="joinCodeInput" placeholder="Code à 6 lettres" style="margin:0;text-transform:uppercase" />
@@ -254,6 +255,10 @@
             </div>
             <div id="onlineRoomsList" style="margin-top:10px;display:grid;gap:8px"></div>
           </div>
+        </div>
+        <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px">
+          <span style="font-family:var(--head);font-size:18px;color:var(--gold);font-weight:800;text-transform:uppercase">🌍 Matchs & Résultats Publics entre Amis (Visible par tous)</span>
+          <div id="publicMatchesList" style="display:grid;gap:8px;margin-top:8px"></div>
         </div>
       </div>
     </div>
@@ -315,7 +320,7 @@
         <table><thead><tr><th>#</th><th>Joueur</th><th>Parties</th><th>V - D</th><th>% Victoire</th><th>Vic. Soum.</th><th>Soumission Préférée</th></tr></thead>
         <tbody id="leaderboardBody"><tr><td colspan="7" style="color:var(--muted)">Chargement...</td></tr></tbody></table>
       </div>
-      <div style="margin-top:16px;font-family:var(--head);font-size:16px;color:var(--muted);text-transform:uppercase">Derniers Combats Enregistrés</div>
+      <div style="margin-top:16px;font-family:var(--head);font-size:16px;color:var(--gold);text-transform:uppercase">🏆 Derniers Matchs (Vainqueur & Comment il a gagné)</div>
       <div id="recentHistoryList" style="display:grid;gap:6px;margin-top:6px"></div>
     </div>
   </div>
@@ -345,7 +350,7 @@ const sb=SUPABASE_URL.startsWith("http")&&SUPABASE_KEY.length>20?window.supabase
 let soundOn=true,audioCtx=null,notifEnabled=false;
 function playSfx(t){if(!soundOn)return;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const n=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);if(t==="select"){o.type="sine";o.frequency.setValueAtTime(520,n);g.gain.setValueAtTime(.06,n);g.gain.exponentialRampToValueAtTime(.001,n+.08);o.start(n);o.stop(n+.08)}else if(t==="impact"){o.type="triangle";o.frequency.setValueAtTime(140,n);o.frequency.exponentialRampToValueAtTime(38,n+.2);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.start(n);o.stop(n+.22)}else if(t==="score"){o.type="sine";[523,659,784].forEach((f,i)=>o.frequency.setValueAtTime(f,n+i*.06));g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.26);o.start(n);o.stop(n+.26)}else if(t==="sub"){o.type="sawtooth";o.frequency.setValueAtTime(280,n);o.frequency.linearRampToValueAtTime(420,n+.22);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.25);o.start(n);o.stop(n+.25)}}
 function toggleSound(){soundOn=!soundOn;document.getElementById("soundBtn").textContent=soundOn?"Son : Activé":"Son : Coupé"}
-function enableNotifications(){if(!("Notification" in window))return showToast("Alertes navigateur non supportées");Notification.requestPermission().then(p=>{notifEnabled=p==="granted";showToast(notifEnabled?"Alertes activées !":"Bannières actives")})}
+function enableNotifications(){if(!("Notification" in window))return showToast("Alertes non supportées");Notification.requestPermission().then(p=>{notifEnabled=p==="granted";showToast(notifEnabled?"Alertes activées !":"Bannières actives")})}
 function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)}
 
 const BELTS=[{id:"White",label:"Blanche",color:"#f1f5f9",score:15},{id:"Blue",label:"Bleue",color:"#2563eb",score:35},{id:"Purple",label:"Violette",color:"#7c3aed",score:55},{id:"Brown",label:"Marron",color:"#854d0e",score:75},{id:"Black",label:"Noire",color:"#18181b",score:95},{id:"Coral",label:"Corail",color:"#dc2626",score:98},{id:"Red",label:"Rouge",color:"#991b1b",score:100}];
@@ -390,17 +395,12 @@ async function signInEmail(){
 }
 async function signUpEmail(){
   if(!sb)return setAuthMsg("Supabase non connecté.");
-  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPass").value;
-  const pseudo=document.getElementById("authPseudo").value.trim()||email.split("@")[0];
+  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPass").value,pseudo=document.getElementById("authPseudo").value.trim()||email.split("@")[0];
   if(!email||password.length<6)return setAuthMsg("E-mail valide + mot de passe de 6 caractères min.");
-  setAuthMsg("Création du compte...");
-  const{data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:pseudo}}});
+  setAuthMsg("Création du compte...");const{data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:pseudo}}});
   if(error)setAuthMsg(error.message);else if(data.session&&data.user)await onSignedIn(data.user,true);else setAuthMsg("Compte créé ! Vérifie tes e-mails.");
 }
-function enterGuestMode(){
-  const h=document.getElementById("localHandle").value.trim()||"SpécialisteMat";
-  currentUser={id:"local_"+h.toLowerCase(),name:h,isCloud:false};localStorage.setItem("mc_local_user",JSON.stringify(currentUser));loadFightersAndEnterHub();
-}
+function enterGuestMode(){const h=document.getElementById("localHandle").value.trim()||"SpécialisteMat";currentUser={id:"local_"+h.toLowerCase(),name:h,isCloud:false};localStorage.setItem("mc_local_user",JSON.stringify(currentUser));loadFightersAndEnterHub();}
 async function onSignedIn(user,isCloud){currentUser={id:user.id,name:user.user_metadata?.full_name||user.email?.split("@")[0]||"Combattant",isCloud};await loadFightersAndEnterHub();}
 async function signOut(){
   cleanupGlobalRealtime();if(sb&&currentUser?.isCloud)await sb.auth.signOut();
@@ -418,25 +418,20 @@ async function loadFightersAndEnterHub(){
   if(currentUser.isCloud&&sb){
     const{data}=await sb.from("fighters").select("*").eq("user_id",currentUser.id).order("is_main",{ascending:false});
     myFighters=(data||[]).map(r=>r.data);
-    document.getElementById("onlineDisabledNote").classList.add("hidden");
-    document.getElementById("onlineMatchControls").classList.remove("hidden");
-    document.getElementById("btnCreateOnlineTourney").classList.remove("hidden");
+    document.getElementById("onlineDisabledNote").classList.add("hidden");document.getElementById("onlineMatchControls").classList.remove("hidden");document.getElementById("btnCreateOnlineTourney").classList.remove("hidden");
   }else{
-    myFighters=JSON.parse(localStorage.getItem("mc_fighters_"+currentUser.id)||"[]");
-    document.getElementById("btnCreateOnlineTourney").classList.add("hidden");
+    myFighters=JSON.parse(localStorage.getItem("mc_fighters_"+currentUser.id)||"[]");document.getElementById("btnCreateOnlineTourney").classList.add("hidden");
   }
   if(myFighters.length===0){
     myFighters.push({id:"c_"+Date.now(),name:currentUser.name,isMain:true,gender:"Male",skin:"#e0a97c",hair:"Spiky",beard:"None",body:"Athletic",belt:"Blue",stripes:1,weight:76,exp:3,pref:"BALANCED",look:"#1d4ed8",nogiTop:"#0284c7",nogiSleeve:"Short",nogiBottom:"Shorts",nogiBottomColor:"#111827",stats:{str:58,sta:60,res:56,atk:54,def:56,press:54,pass:55,leg:48,guard:56}});
     await persistFighters();
   }
   buildStudioUI();populateLobbySelects();
-  if(currentUser.isCloud&&sb){await upsertMyProfile();initGlobalRealtime();refreshOnlineRooms();refreshTourneyList();refreshPlayersDirectory();refreshChallenges();}
+  if(currentUser.isCloud&&sb){await upsertMyProfile();initGlobalRealtime();refreshOnlineRooms();refreshPublicMatches();refreshTourneyList();refreshPlayersDirectory();refreshChallenges();}
 }
 async function persistFighters(){
-  if(currentUser.isCloud&&sb){
-    for(const f of myFighters)await sb.from("fighters").upsert({id:f.id,user_id:currentUser.id,name:f.name,is_main:!!f.isMain,data:f});
-    await upsertMyProfile();
-  }else localStorage.setItem("mc_fighters_"+currentUser.id,JSON.stringify(myFighters));
+  if(currentUser.isCloud&&sb){for(const f of myFighters)await sb.from("fighters").upsert({id:f.id,user_id:currentUser.id,name:f.name,is_main:!!f.isMain,data:f});await upsertMyProfile();}
+  else localStorage.setItem("mc_fighters_"+currentUser.id,JSON.stringify(myFighters));
 }
 
 async function upsertMyProfile(){
@@ -444,37 +439,23 @@ async function upsertMyProfile(){
   const mainF=myFighters.find(f=>f.isMain)||myFighters[0]||null;
   await sb.from("player_profiles").upsert({id:currentUser.id,pseudo:currentUser.name,main_fighter:mainF,last_seen:new Date().toISOString()});
 }
-function cleanupGlobalRealtime(){
-  if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null;}
-  if(sb&&presenceChannel){sb.removeChannel(presenceChannel);presenceChannel=null;}
-  if(sb&&challengeChannel){sb.removeChannel(challengeChannel);challengeChannel=null;}
-}
+function cleanupGlobalRealtime(){if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null;}if(sb&&presenceChannel){sb.removeChannel(presenceChannel);presenceChannel=null;}if(sb&&challengeChannel){sb.removeChannel(challengeChannel);challengeChannel=null;}}
 function initGlobalRealtime(){
   cleanupGlobalRealtime();if(!sb||!currentUser?.isCloud)return;
   presenceChannel=sb.channel("lobby_presence",{config:{presence:{key:currentUser.id}}});
-  presenceChannel.on("presence",{event:"sync"},()=>{
-    onlineUserIds=new Set(Object.keys(presenceChannel.presenceState()));
-    if(!document.getElementById("paneOnline").classList.contains("hidden"))refreshPlayersDirectory();
-  }).subscribe(async s=>{if(s==="SUBSCRIBED")await presenceChannel.track({user_id:currentUser.id,pseudo:currentUser.name});});
+  presenceChannel.on("presence",{event:"sync"},()=>{onlineUserIds=new Set(Object.keys(presenceChannel.presenceState()));if(!document.getElementById("paneOnline").classList.contains("hidden"))refreshPlayersDirectory();}).subscribe(async s=>{if(s==="SUBSCRIBED")await presenceChannel.track({user_id:currentUser.id,pseudo:currentUser.name});});
   heartbeatTimer=setInterval(()=>upsertMyProfile(),25000);
   challengeChannel=sb.channel("challenges_"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"challenges"},p=>{
     const ch=p.new;if(!ch)return;
-    if(ch.to_user_id===currentUser.id&&ch.status==="PENDING"){
-      playSfx("score");showToast(`⚔️ ${ch.from_name} te défie !`);
-      if(notifEnabled)new Notification("⚔️ Nouveau Défi Mat Clash !",{body:`${ch.from_name} veut combattre !`});
-      refreshChallenges();
-    }
-    if(ch.from_user_id===currentUser.id){
-      if(ch.status==="ACCEPTED"&&ch.match_code){playSfx("score");showToast(`🔥 ${ch.to_name} a accepté !`);refreshChallenges();if(!game)openOnlineMatch(ch.match_code);}
-      else if(ch.status==="DECLINED"){showToast(`❌ ${ch.to_name} a refusé.`);refreshChallenges();}
-    }
+    if(ch.to_user_id===currentUser.id&&ch.status==="PENDING"){playSfx("score");showToast(`⚔️ ${ch.from_name} te défie !`);if(notifEnabled)new Notification("⚔️ Nouveau Défi Mat Clash !",{body:`${ch.from_name} veut combattre !`});refreshChallenges();}
+    if(ch.from_user_id===currentUser.id){if(ch.status==="ACCEPTED"&&ch.match_code){playSfx("score");showToast(`🔥 ${ch.to_name} a accepté !`);refreshChallenges();if(!game)openOnlineMatch(ch.match_code);}else if(ch.status==="DECLINED"){showToast(`❌ ${ch.to_name} a refusé.`);refreshChallenges();}}
     if(ch.to_user_id===currentUser.id&&ch.status!=="PENDING")refreshChallenges();
   }).subscribe();
 }
 async function refreshPlayersDirectory(){
   if(!sb||!currentUser?.isCloud)return;
   const el=document.getElementById("onlinePlayersList"),{data,error}=await sb.from("player_profiles").select("*").order("last_seen",{ascending:false});
-  if(error){el.innerHTML=`<small style="color:var(--gold)">Exécute le SQL "player_profiles & challenges" dans Supabase !</small>`;return;}
+  if(error){el.innerHTML=`<small style="color:var(--gold)">Erreur profils : ${error.message}</small>`;return;}
   const now=Date.now(),others=(data||[]).filter(p=>p.id!==currentUser.id);
   others.sort((a,b)=>((onlineUserIds.has(b.id)||(now-new Date(b.last_seen).getTime()<55000))?1:0)-((onlineUserIds.has(a.id)||(now-new Date(a.last_seen).getTime()<55000))?1:0));
   el.innerHTML=others.length?others.map(p=>{
@@ -484,8 +465,7 @@ async function refreshPlayersDirectory(){
 }
 async function sendChallenge(toId,toName){
   if(!sb||!currentUser?.isCloud)return;
-  const myF=hydrateFighter(getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value),0);
-  const ruleset=document.getElementById("onlineRulesetSelect").value,id="ch_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);
+  const myF=hydrateFighter(getAllFighters().find(x=>x.id===document.getElementById("onlineFighterSelect").value),0),ruleset=document.getElementById("onlineRulesetSelect").value,id="ch_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);
   const{error}=await sb.from("challenges").insert({id,from_user_id:currentUser.id,from_name:currentUser.name,from_fighter:myF,to_user_id:toId,to_name:toName,ruleset,status:"PENDING"});
   if(error)return showToast("Erreur : "+error.message);
   playSfx("select");showToast(`⚔️ Défi envoyé à ${toName} !`);refreshChallenges();
@@ -506,33 +486,24 @@ async function respondChallenge(chId,accept){
   if(!sb)return;const{data:ch}=await sb.from("challenges").select("*").eq("id",chId).single();
   if(!ch||ch.status!=="PENDING")return refreshChallenges();
   if(!accept){await sb.from("challenges").update({status:"DECLINED"}).eq("id",chId);showToast("Défi refusé.");refreshChallenges();return;}
-  const f0=hydrateFighter(ch.from_fighter,0),mySel=document.getElementById("onlineFighterSelect")?.value;
-  const f1=hydrateFighter(getAllFighters().find(x=>x.id===mySel)||myFighters.find(f=>f.isMain)||myFighters[0],1);
-  const code=Math.random().toString(36).substring(2,8).toUpperCase();
+  const f0=hydrateFighter(ch.from_fighter,0),mySel=document.getElementById("onlineFighterSelect")?.value,f1=hydrateFighter(getAllFighters().find(x=>x.id===mySel)||myFighters.find(f=>f.isMain)||myFighters[0],1),code=Math.random().toString(36).substring(2,8).toUpperCase();
   const st={ruleset:ch.ruleset,mode:"ONLINE",fighters:[f0,f1],userIds:[ch.from_user_id,currentUser.id],userNames:[ch.from_name,currentUser.name],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:null,logs:[`⚔️ Défi accepté ! ${f0.name} vs ${f1.name} !`]};
   const{error}=await sb.from("matches").insert({id:code,host_id:ch.from_user_id,guest_id:currentUser.id,active_user_id:ch.from_user_id,state:st});
   if(error)return showToast(error.message);
-  await sb.from("challenges").update({status:"ACCEPTED",match_code:code}).eq("id",chId);
-  refreshChallenges();openOnlineMatch(code);
+  await sb.from("challenges").update({status:"ACCEPTED",match_code:code}).eq("id",chId);refreshChallenges();openOnlineMatch(code);
 }
 
 function switchTab(t){
   ["play","creator","online","tourney","stats"].forEach(k=>{document.getElementById("pane"+k[0].toUpperCase()+k.slice(1)).classList.toggle("hidden",k!==t);document.getElementById("tab"+k[0].toUpperCase()+k.slice(1)).classList.toggle("active",k===t);});
   if(t==="creator")renderStudioPrev();if(t==="play")renderLobbyPreviews();
-  if(t==="online"&&currentUser?.isCloud){refreshPlayersDirectory();refreshChallenges();refreshOnlineRooms();}
+  if(t==="online"&&currentUser?.isCloud){refreshPlayersDirectory();refreshChallenges();refreshOnlineRooms();refreshPublicMatches();}
   if(t==="tourney"&&currentUser?.isCloud&&!activeTourney)refreshTourneyList();
   if(t==="stats")refreshStatsView();
 }
 function toggleStudioPreviewMode(){studioPreviewGi=!studioPreviewGi;document.getElementById("studioPrevToggle").textContent=studioPreviewGi?"Aperçu : Gi (Kimono)":"Aperçu : No-Gi (Grappling)";renderStudioPrev();}
 function studioShowNoGi(){studioPreviewGi=false;document.getElementById("studioPrevToggle").textContent="Aperçu : No-Gi (Grappling)";}
-function buildStudioUI(){
-  document.getElementById("studioSliders").innerHTML=STAT_KEYS.map(([k,l])=>`<div class="stat-card"><span>${l}<b id="cval_${k}">55</b></span><input type="range" id="cstat_${k}" min="15" max="99" value="55" oninput="document.getElementById('cval_${k}').textContent=this.value"/></div>`).join("");
-  refreshStudioList();const main=myFighters.find(f=>f.isMain)||myFighters[0];if(main){document.getElementById("editTarget").value=main.id;loadStudioTarget();}
-}
-function refreshStudioList(){
-  document.getElementById("editTarget").innerHTML=`<option value="NEW">+ Créer un nouveau combattant</option>`+myFighters.map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.name} (${beltFr(f.belt)})</option>`).join("");
-  document.getElementById("myRosterList").innerHTML=myFighters.map(f=>`<div class="roster-item ${f.isMain?"main":""}"><div><b>${f.isMain?"★ ":""}${f.name}</b><br><small style="color:var(--muted)">Ceinture ${beltFr(f.belt)} (${f.stripes} bar.) • ${f.weight}kg • ${prefFr(f.pref)}</small></div><button class="chip-btn" onclick="document.getElementById('editTarget').value='${f.id}';loadStudioTarget()">Modifier</button></div>`).join("");
-}
+function buildStudioUI(){document.getElementById("studioSliders").innerHTML=STAT_KEYS.map(([k,l])=>`<div class="stat-card"><span>${l}<b id="cval_${k}">55</b></span><input type="range" id="cstat_${k}" min="15" max="99" value="55" oninput="document.getElementById('cval_${k}').textContent=this.value"/></div>`).join("");refreshStudioList();const main=myFighters.find(f=>f.isMain)||myFighters[0];if(main){document.getElementById("editTarget").value=main.id;loadStudioTarget();}}
+function refreshStudioList(){document.getElementById("editTarget").innerHTML=`<option value="NEW">+ Créer un nouveau combattant</option>`+myFighters.map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.name} (${beltFr(f.belt)})</option>`).join("");document.getElementById("myRosterList").innerHTML=myFighters.map(f=>`<div class="roster-item ${f.isMain?"main":""}"><div><b>${f.isMain?"★ ":""}${f.name}</b><br><small style="color:var(--muted)">Ceinture ${beltFr(f.belt)} (${f.stripes} bar.) • ${f.weight}kg • ${prefFr(f.pref)}</small></div><button class="chip-btn" onclick="document.getElementById('editTarget').value='${f.id}';loadStudioTarget()">Modifier</button></div>`).join("");}
 function loadStudioTarget(){
   const id=document.getElementById("editTarget").value;if(id==="NEW"){document.getElementById("cName").value="Nouveau Combattant";document.getElementById("cIsMain").checked=false;autoScaleStudio();return;}
   const f=myFighters.find(x=>x.id===id);if(!f)return;
@@ -540,34 +511,14 @@ function loadStudioTarget(){
   document.getElementById("cNogiTop").value=f.nogiTop||"#1e293b";document.getElementById("cNogiSleeve").value=f.nogiSleeve||"Short";document.getElementById("cNogiBottom").value=f.nogiBottom||"Shorts";document.getElementById("cNogiBottomColor").value=f.nogiBottomColor||"#111827";
   document.getElementById("cIsMain").checked=!!f.isMain;STAT_KEYS.forEach(([k])=>{document.getElementById(`cstat_${k}`).value=f.stats[k];document.getElementById(`cval_${k}`).textContent=f.stats[k];});renderStudioPrev();
 }
-function autoScaleStudio(){
-  const belt=BELTS.find(b=>b.id===document.getElementById("cBelt").value),stripes=parseInt(document.getElementById("cStripes").value)||0,exp=parseInt(document.getElementById("cExp").value)||0,weight=parseInt(document.getElementById("cWeight").value)||76,pref=document.getElementById("cPref").value,base=Math.min(92,28+belt.score*.52+stripes*2+exp*1.1),wMod=(weight-75)*.25;
-  STAT_KEYS.forEach(([k])=>{let v=base;if(k==="str"||k==="press")v+=wMod;if(k==="sta"||k==="pass")v-=wMod*.35;if(pref==="WRESTLER"&&(k==="str"||k==="sta"))v+=10;if(pref==="GUARD"&&k==="guard")v+=14;if(pref==="PRESSURE"&&k==="press")v+=14;if(pref==="SPEED"&&k==="pass")v+=14;if(pref==="LEGLOCK"&&k==="leg")v+=16;if(pref==="SUBHUNTER"&&k==="atk")v+=14;v=clamp(v,15,99);document.getElementById(`cstat_${k}`).value=v;document.getElementById(`cval_${k}`).textContent=v;});renderStudioPrev();
-}
-async function saveCustomFighter(){
-  const editId=document.getElementById("editTarget").value,isMain=document.getElementById("cIsMain").checked;if(isMain)myFighters.forEach(f=>f.isMain=false);
-  const stats={};STAT_KEYS.forEach(([k])=>stats[k]=parseInt(document.getElementById(`cstat_${k}`).value));
-  const obj={id:editId==="NEW"?"c_"+Date.now():editId,name:document.getElementById("cName").value.trim()||"Combattant",isMain,gender:document.getElementById("cGender").value,skin:document.getElementById("cSkin").value,hair:document.getElementById("cHair").value,beard:document.getElementById("cBeard").value,body:document.getElementById("cBody").value,belt:document.getElementById("cBelt").value,stripes:parseInt(document.getElementById("cStripes").value)||0,weight:parseInt(document.getElementById("cWeight").value)||76,exp:parseInt(document.getElementById("cExp").value)||0,pref:document.getElementById("cPref").value,look:document.getElementById("cLook").value,nogiTop:document.getElementById("cNogiTop").value,nogiSleeve:document.getElementById("cNogiSleeve").value,nogiBottom:document.getElementById("cNogiBottom").value,nogiBottomColor:document.getElementById("cNogiBottomColor").value,stats};
-  const i=myFighters.findIndex(f=>f.id===obj.id);if(i>=0)myFighters[i]=obj;else myFighters.push(obj);
-  await persistFighters();refreshStudioList();document.getElementById("editTarget").value=obj.id;populateLobbySelects();playSfx("score");showToast(`${obj.name} sauvegardé !`);
-}
-function renderStudioPrev(){
-  const c=document.getElementById("studioPrev");if(!c)return;const ctx=c.getContext("2d");ctx.clearRect(0,0,160,160);
-  drawSF6Fighter(ctx,80,128,{name:document.getElementById("cName").value,gender:document.getElementById("cGender").value,skin:document.getElementById("cSkin").value,hair:document.getElementById("cHair").value,beard:document.getElementById("cBeard").value,body:document.getElementById("cBody").value,belt:document.getElementById("cBelt").value,beltColor:(BELTS.find(b=>b.id===document.getElementById("cBelt").value)||BELTS[0]).color,stripes:parseInt(document.getElementById("cStripes").value)||0,look:document.getElementById("cLook").value,nogiTop:document.getElementById("cNogiTop").value,nogiSleeve:document.getElementById("cNogiSleeve").value,nogiBottom:document.getElementById("cNogiBottom").value,nogiBottomColor:document.getElementById("cNogiBottomColor").value},"STAND",1,studioPreviewGi,0,.85);
-}
+function autoScaleStudio(){const belt=BELTS.find(b=>b.id===document.getElementById("cBelt").value),stripes=parseInt(document.getElementById("cStripes").value)||0,exp=parseInt(document.getElementById("cExp").value)||0,weight=parseInt(document.getElementById("cWeight").value)||76,pref=document.getElementById("cPref").value,base=Math.min(92,28+belt.score*.52+stripes*2+exp*1.1),wMod=(weight-75)*.25;STAT_KEYS.forEach(([k])=>{let v=base;if(k==="str"||k==="press")v+=wMod;if(k==="sta"||k==="pass")v-=wMod*.35;if(pref==="WRESTLER"&&(k==="str"||k==="sta"))v+=10;if(pref==="GUARD"&&k==="guard")v+=14;if(pref==="PRESSURE"&&k==="press")v+=14;if(pref==="SPEED"&&k==="pass")v+=14;if(pref==="LEGLOCK"&&k==="leg")v+=16;if(pref==="SUBHUNTER"&&k==="atk")v+=14;v=clamp(v,15,99);document.getElementById(`cstat_${k}`).value=v;document.getElementById(`cval_${k}`).textContent=v;});renderStudioPrev();}
+async function saveCustomFighter(){const editId=document.getElementById("editTarget").value,isMain=document.getElementById("cIsMain").checked;if(isMain)myFighters.forEach(f=>f.isMain=false);const stats={};STAT_KEYS.forEach(([k])=>stats[k]=parseInt(document.getElementById(`cstat_${k}`).value));const obj={id:editId==="NEW"?"c_"+Date.now():editId,name:document.getElementById("cName").value.trim()||"Combattant",isMain,gender:document.getElementById("cGender").value,skin:document.getElementById("cSkin").value,hair:document.getElementById("cHair").value,beard:document.getElementById("cBeard").value,body:document.getElementById("cBody").value,belt:document.getElementById("cBelt").value,stripes:parseInt(document.getElementById("cStripes").value)||0,weight:parseInt(document.getElementById("cWeight").value)||76,exp:parseInt(document.getElementById("cExp").value)||0,pref:document.getElementById("cPref").value,look:document.getElementById("cLook").value,nogiTop:document.getElementById("cNogiTop").value,nogiSleeve:document.getElementById("cNogiSleeve").value,nogiBottom:document.getElementById("cNogiBottom").value,nogiBottomColor:document.getElementById("cNogiBottomColor").value,stats};const i=myFighters.findIndex(f=>f.id===obj.id);if(i>=0)myFighters[i]=obj;else myFighters.push(obj);await persistFighters();refreshStudioList();document.getElementById("editTarget").value=obj.id;populateLobbySelects();playSfx("score");showToast(`${obj.name} sauvegardé !`);}
+function renderStudioPrev(){const c=document.getElementById("studioPrev");if(!c)return;const ctx=c.getContext("2d");ctx.clearRect(0,0,160,160);drawSF6Fighter(ctx,80,128,{name:document.getElementById("cName").value,gender:document.getElementById("cGender").value,skin:document.getElementById("cSkin").value,hair:document.getElementById("cHair").value,beard:document.getElementById("cBeard").value,body:document.getElementById("cBody").value,belt:document.getElementById("cBelt").value,beltColor:(BELTS.find(b=>b.id===document.getElementById("cBelt").value)||BELTS[0]).color,stripes:parseInt(document.getElementById("cStripes").value)||0,look:document.getElementById("cLook").value,nogiTop:document.getElementById("cNogiTop").value,nogiSleeve:document.getElementById("cNogiSleeve").value,nogiBottom:document.getElementById("cNogiBottom").value,nogiBottomColor:document.getElementById("cNogiBottomColor").value},"STAND",1,studioPreviewGi,0,.85);}
 function toggleAIMenu(){document.getElementById("aiConfigRow").classList.toggle("hidden",document.getElementById("playMode").value!=="AI");}
 function getAllFighters(){return[...myFighters,...FAMOUS];}
-function populateLobbySelects(){
-  const opts=getAllFighters().map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.id.startsWith("c_")?"Moi : ":f.id.startsWith("g_")?"Générique : ":"Pro : "}${f.name} (${beltFr(f.belt)})</option>`).join("");
-  ["p1Select","p2Select","onlineFighterSelect","tFighterSelect"].forEach(id=>document.getElementById(id).innerHTML=opts);
-  const main=myFighters.find(f=>f.isMain)||myFighters[0];if(main)["p1Select","onlineFighterSelect","tFighterSelect"].forEach(id=>document.getElementById(id).value=main.id);
-  document.getElementById("p2Select").value="g_blue";renderLobbyPreviews();
-}
+function populateLobbySelects(){const opts=getAllFighters().map(f=>`<option value="${f.id}">${f.isMain?"★ ":""}${f.id.startsWith("c_")?"Moi : ":f.id.startsWith("g_")?"Générique : ":"Pro : "}${f.name} (${beltFr(f.belt)})</option>`).join("");["p1Select","p2Select","onlineFighterSelect","tFighterSelect"].forEach(id=>document.getElementById(id).innerHTML=opts);const main=myFighters.find(f=>f.isMain)||myFighters[0];if(main)["p1Select","onlineFighterSelect","tFighterSelect"].forEach(id=>document.getElementById(id).value=main.id);document.getElementById("p2Select").value="g_blue";renderLobbyPreviews();}
 function hydrateFighter(raw,idx){const b=BELTS.find(x=>x.id===raw.belt)||BELTS[0];return{...raw,idx,beltColor:b.color,beltScore:b.score+(raw.stripes||0)*3,stamina:100,points:0,advantages:0,penalties:0};}
-function renderLobbyPreviews(){
-  const all=getAllFighters(),isGi=document.getElementById("rulesetSelect").value==="IBJJF_GI";
-  [0,1].forEach(i=>{const f=hydrateFighter(all.find(x=>x.id===document.getElementById(`p${i+1}Select`).value)||all[0],i),c=document.getElementById("lobbyPrev"+i),ctx=c.getContext("2d");ctx.clearRect(0,0,160,160);drawSF6Fighter(ctx,80,128,f,"STAND",i===0?1:-1,isGi,0,.85);document.getElementById("lobbyInfo"+i).innerHTML=`<strong style="font-size:15px">${f.name}</strong><br>Ceinture ${beltFr(f.belt)} (${f.stripes} bar.)<br>${f.weight}kg • ${f.exp} ans • ${prefFr(f.pref)}`;});
-}
+function renderLobbyPreviews(){const all=getAllFighters(),isGi=document.getElementById("rulesetSelect").value==="IBJJF_GI";[0,1].forEach(i=>{const f=hydrateFighter(all.find(x=>x.id===document.getElementById(`p${i+1}Select`).value)||all[0],i),c=document.getElementById("lobbyPrev"+i),ctx=c.getContext("2d");ctx.clearRect(0,0,160,160);drawSF6Fighter(ctx,80,128,f,"STAND",i===0?1:-1,isGi,0,.85);document.getElementById("lobbyInfo"+i).innerHTML=`<strong style="font-size:15px">${f.name}</strong><br>Ceinture ${beltFr(f.belt)} (${f.stripes} bar.)<br>${f.weight}kg • ${f.exp} ans • ${prefFr(f.pref)}`;});}
 
 async function createOnlineRoom(){
   if(!sb||!currentUser?.isCloud)return null;
@@ -590,8 +541,22 @@ async function joinOnlineRoom(){
 }
 async function refreshOnlineRooms(){
   if(!sb||!currentUser?.isCloud)return;
-  const{data}=await sb.from("matches").select("*").or(`host_id.eq.${currentUser.id},guest_id.eq.${currentUser.id}`).order("updated_at",{ascending:false}).limit(10);
-  document.getElementById("onlineRoomsList").innerHTML=(data||[]).map(m=>{const st=m.state,myTurn=m.active_user_id===currentUser.id&&!st.over;return`<div class="roster-item"><div><b>[${m.id}] ${st.fighters[0]?.name} vs ${st.fighters[1]?.name||"En attente..."}</b><br><small style="color:${myTurn?'var(--lime)':'var(--muted)'}">${st.over?'Terminé':myTurn?'À TOI DE JOUER !':"Tour de l'adversaire"}</small></div><button class="chip-btn" onclick="openOnlineMatch('${m.id}')">Ouvrir</button></div>`;}).join("")||"<small style='color:var(--muted)'>Aucun match.</small>";
+  const{data}=await sb.from("matches").select("*").or(`host_id.eq.${currentUser.id},guest_id.eq.${currentUser.id}`).order("updated_at",{ascending:false}).limit(8);
+  document.getElementById("onlineRoomsList").innerHTML=(data||[]).map(m=>{const st=m.state,myTurn=m.active_user_id===currentUser.id&&!st.over;return`<div class="roster-item"><div><b>[${m.id}] ${st.fighters[0]?.name} vs ${st.fighters[1]?.name||"En attente..."}</b><br><small style="color:${myTurn?'var(--lime)':'var(--muted)'}">${st.over?'Terminé':myTurn?'À TOI DE JOUER !':"Tour de l'adversaire"}</small></div><button class="chip-btn" onclick="openOnlineMatch('${m.id}')">Ouvrir</button></div>`;}).join("")||"<small style='color:var(--muted)'>Aucun match personnel.</small>";
+}
+async function refreshPublicMatches(){
+  if(!sb||!currentUser?.isCloud)return;
+  const{data}=await sb.from("matches").select("*").order("updated_at",{ascending:false}).limit(20);
+  const valid=(data||[]).filter(m=>m.state?.fighters?.[1]);
+  document.getElementById("publicMatchesList").innerHTML=valid.length?valid.map(m=>{
+    const st=m.state,f0=st.fighters[0],f1=st.fighters[1],u0=st.userNames?.[0]||f0.name,u1=st.userNames?.[1]||f1.name,rule=st.ruleset==="IBJJF_GI"?"Gi":"No-Gi";
+    const isPlayer=currentUser.id===m.host_id||currentUser.id===m.guest_id;
+    if(st.over){
+      const wn=st.winner===0?`${u0} (${f0.name})`:`${u1} (${f1.name})`,ln=st.winner===0?`${u1} (${f1.name})`:`${u0} (${f0.name})`;
+      return `<div class="roster-item finished-match"><div><b>🏆 Vainqueur : ${wn}</b> <small style="color:var(--muted)">vs ${ln}</small><br><small style="color:var(--lime)">Gagné par : <b>${st.winMethod}</b></small> <small style="color:var(--muted)">• ${rule} (${f0.points}-${f1.points})</small></div><button class="chip-btn" onclick="openOnlineMatch('${m.id}')">👁️ Revoir</button></div>`;
+    }
+    return `<div class="roster-item"><div><b>⚡ EN COURS : ${u0} (${f0.name}) vs ${u1} (${f1.name})</b><br><small style="color:var(--cyan)">Round ${st.round}/${st.maxRounds} • ${rule} • Score ${f0.points}-${f1.points}</small></div><button class="chip-btn" onclick="openOnlineMatch('${m.id}')">${isPlayer?"⚔️ Jouer":"👁️ Regarder"}</button></div>`;
+  }).join(""):"<small style='color:var(--muted)'>Aucun combat entre amis enregistré pour le moment.</small>";
 }
 async function openOnlineMatch(code){
   const{data}=await sb.from("matches").select("*").eq("id",code).single();
@@ -602,89 +567,31 @@ async function openOnlineMatch(code){
   matchChannel=sb.channel("m_"+code).on("postgres_changes",{event:"UPDATE",schema:"public",table:"matches",filter:`id=eq.${code}`},p=>{
     game=p.new.state;game._hostId=p.new.host_id;game._guestId=p.new.guest_id;renderLogs();renderBattleUI();
     const myIdx=currentUser.id===game._hostId?0:1,act=game.phase==="ATTACK"?game.attacker:(1-game.attacker);
-    if(!game.over&&act===myIdx){playSfx("score");showToast("À toi de jouer !");if(notifEnabled)new Notification("Mat Clash — À toi !",{body:game.lastClash||"Réponds sur le tatami !"});}
+    if(!game.over&&act===myIdx&&(currentUser.id===game._hostId||currentUser.id===game._guestId)){playSfx("score");showToast("À toi de jouer !");if(notifEnabled)new Notification("Mat Clash — À toi !",{body:game.lastClash||"Réponds sur le tatami !"});}
   }).subscribe();
 }
 
-function buildBracketRounds(parts,size){
-  const sh=[...parts].sort(()=>Math.random()-.5),r0=[];for(let i=0;i<size;i+=2)r0.push({id:`r0_m${i/2}`,p0:sh[i].slot,p1:sh[i+1].slot,winner:null,matchCode:null,method:""});
-  const rounds=[r0];let cnt=r0.length/2,rn=1;while(cnt>=1){const a=[];for(let i=0;i<cnt;i++)a.push({id:`r${rn}_m${i}`,p0:null,p1:null,winner:null,matchCode:null,method:""});rounds.push(a);cnt/=2;rn++;}
-  return{participants:sh,rounds};
-}
-function createLocalTourney(){
-  const size=parseInt(document.getElementById("tSize").value),ruleset=document.getElementById("tRules").value,name=document.getElementById("tName").value.trim()||"Grand Prix";
-  const myF=getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),parts=[{slot:0,userId:currentUser.id,userName:currentUser.name,fighter:myF,isAI:false}],bots=[...FAMOUS].sort(()=>Math.random()-.5);
-  for(let i=1;i<size;i++)parts.push({slot:i,userId:"AI_"+i,userName:"IA",fighter:bots[(i-1)%bots.length],isAI:true});
-  const{rounds}=buildBracketRounds(parts,size);activeTourney={id:"LOCAL",name,ruleset,size,isOnline:false,hostId:currentUser.id,status:"ACTIVE",participants:parts,rounds,champion:null};renderTourneyView();
-}
-async function createOnlineTourney(){
-  if(!sb||!currentUser?.isCloud)return showToast("Connecte-toi en ligne !");
-  const size=parseInt(document.getElementById("tSize").value),ruleset=document.getElementById("tRules").value,name=document.getElementById("tName").value.trim()||"Tournoi du Club",myF=getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),code=Math.random().toString(36).substring(2,8).toUpperCase();
-  const tourney={id:code,name,ruleset,size,isOnline:true,hostId:currentUser.id,status:"OPEN",participants:[{slot:0,userId:currentUser.id,userName:currentUser.name,fighter:myF,isAI:false}],rounds:[],champion:null};
-  const{error}=await sb.from("tournaments").insert({id:code,host_id:currentUser.id,state:tourney});if(error)return showToast("Erreur SQL : "+error.message);
-  showToast(`Tournoi ${code} créé !`);openOnlineTourney(code);
-}
-async function joinOnlineTourney(){
-  const code=document.getElementById("tJoinCode").value.trim().toUpperCase();if(!code||!sb||!currentUser?.isCloud)return showToast("Connecte-toi et entre un code.");
-  const{data,error}=await sb.from("tournaments").select("*").eq("id",code).single();if(error||!data)return showToast("Tournoi introuvable !");
-  const t=data.state;if(!t.participants.find(p=>p.userId===currentUser.id)){
-    if(t.status!=="OPEN")return showToast("Inscriptions fermées !");if(t.participants.length>=t.size)return showToast("Tournoi complet !");
-    t.participants.push({slot:t.participants.length,userId:currentUser.id,userName:currentUser.name,fighter:getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),isAI:false});
-    await sb.from("tournaments").update({state:t,updated_at:new Date().toISOString()}).eq("id",code);showToast(`Inscrit !`);
-  }openOnlineTourney(code);
-}
-async function refreshTourneyList(){
-  if(!sb||!currentUser?.isCloud)return;const{data,error}=await sb.from("tournaments").select("*").order("updated_at",{ascending:false}).limit(8);
-  if(error){document.getElementById("tourneyList").innerHTML=`<small style="color:var(--gold)">SQL "tournaments" requis pour tournois en ligne.</small>`;return;}
-  document.getElementById("tourneyList").innerHTML=(data||[]).map(r=>{const t=r.state;return`<div class="roster-item"><div><b>[${t.id}] ${t.name}</b><br><small style="color:var(--muted)">${t.participants.length}/${t.size} • ${t.status}</small></div><button class="chip-btn" onclick="openOnlineTourney('${t.id}')">Ouvrir</button></div>`;}).join("")||"<small style='color:var(--muted)'>Aucun tournoi.</small>";
-}
-async function openOnlineTourney(code){
-  const{data}=await sb.from("tournaments").select("*").eq("id",code).single();if(!data)return;
-  if(sb&&tourneyChannel){sb.removeChannel(tourneyChannel);tourneyChannel=null;}
-  activeTourney=data.state;renderTourneyView();
-  tourneyChannel=sb.channel("t_"+code).on("postgres_changes",{event:"UPDATE",schema:"public",table:"tournaments",filter:`id=eq.${code}`},p=>{activeTourney=p.new.state;renderTourneyView();}).subscribe();
-}
+function buildBracketRounds(parts,size){const sh=[...parts].sort(()=>Math.random()-.5),r0=[];for(let i=0;i<size;i+=2)r0.push({id:`r0_m${i/2}`,p0:sh[i].slot,p1:sh[i+1].slot,winner:null,matchCode:null,method:""});const rounds=[r0];let cnt=r0.length/2,rn=1;while(cnt>=1){const a=[];for(let i=0;i<cnt;i++)a.push({id:`r${rn}_m${i}`,p0:null,p1:null,winner:null,matchCode:null,method:""});rounds.push(a);cnt/=2;rn++;}return{participants:sh,rounds};}
+function createLocalTourney(){const size=parseInt(document.getElementById("tSize").value),ruleset=document.getElementById("tRules").value,name=document.getElementById("tName").value.trim()||"Grand Prix",myF=getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),parts=[{slot:0,userId:currentUser.id,userName:currentUser.name,fighter:myF,isAI:false}],bots=[...FAMOUS].sort(()=>Math.random()-.5);for(let i=1;i<size;i++)parts.push({slot:i,userId:"AI_"+i,userName:"IA",fighter:bots[(i-1)%bots.length],isAI:true});activeTourney={id:"LOCAL",name,ruleset,size,isOnline:false,hostId:currentUser.id,status:"ACTIVE",participants:parts,rounds:buildBracketRounds(parts,size).rounds,champion:null};renderTourneyView();}
+async function createOnlineTourney(){if(!sb||!currentUser?.isCloud)return showToast("Connecte-toi en ligne !");const size=parseInt(document.getElementById("tSize").value),ruleset=document.getElementById("tRules").value,name=document.getElementById("tName").value.trim()||"Tournoi du Club",myF=getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),code=Math.random().toString(36).substring(2,8).toUpperCase(),tourney={id:code,name,ruleset,size,isOnline:true,hostId:currentUser.id,status:"OPEN",participants:[{slot:0,userId:currentUser.id,userName:currentUser.name,fighter:myF,isAI:false}],rounds:[],champion:null};const{error}=await sb.from("tournaments").insert({id:code,host_id:currentUser.id,state:tourney});if(error)return showToast("Erreur SQL : "+error.message);showToast(`Tournoi ${code} créé !`);openOnlineTourney(code);}
+async function joinOnlineTourney(){const code=document.getElementById("tJoinCode").value.trim().toUpperCase();if(!code||!sb||!currentUser?.isCloud)return showToast("Connecte-toi et entre un code.");const{data,error}=await sb.from("tournaments").select("*").eq("id",code).single();if(error||!data)return showToast("Tournoi introuvable !");const t=data.state;if(!t.participants.find(p=>p.userId===currentUser.id)){if(t.status!=="OPEN")return showToast("Inscriptions fermées !");if(t.participants.length>=t.size)return showToast("Tournoi complet !");t.participants.push({slot:t.participants.length,userId:currentUser.id,userName:currentUser.name,fighter:getAllFighters().find(x=>x.id===document.getElementById("tFighterSelect").value),isAI:false});await sb.from("tournaments").update({state:t,updated_at:new Date().toISOString()}).eq("id",code);showToast(`Inscrit !`);}openOnlineTourney(code);}
+async function refreshTourneyList(){if(!sb||!currentUser?.isCloud)return;const{data,error}=await sb.from("tournaments").select("*").order("updated_at",{ascending:false}).limit(8);if(error){document.getElementById("tourneyList").innerHTML=`<small style="color:var(--gold)">SQL "tournaments" requis.</small>`;return;}document.getElementById("tourneyList").innerHTML=(data||[]).map(r=>{const t=r.state;return`<div class="roster-item"><div><b>[${t.id}] ${t.name}</b><br><small style="color:var(--muted)">${t.participants.length}/${t.size} • ${t.status}</small></div><button class="chip-btn" onclick="openOnlineTourney('${t.id}')">Ouvrir</button></div>`;}).join("")||"<small style='color:var(--muted)'>Aucun tournoi.</small>";}
+async function openOnlineTourney(code){const{data}=await sb.from("tournaments").select("*").eq("id",code).single();if(!data)return;if(sb&&tourneyChannel){sb.removeChannel(tourneyChannel);tourneyChannel=null;}activeTourney=data.state;renderTourneyView();tourneyChannel=sb.channel("t_"+code).on("postgres_changes",{event:"UPDATE",schema:"public",table:"tournaments",filter:`id=eq.${code}`},p=>{activeTourney=p.new.state;renderTourneyView();}).subscribe();}
 function closeActiveTourney(){if(sb&&tourneyChannel){sb.removeChannel(tourneyChannel);tourneyChannel=null;}activeTourney=null;document.getElementById("tourneyView").classList.add("hidden");document.getElementById("tourneyHub").classList.remove("hidden");document.getElementById("closeTourneyBtn").classList.add("hidden");if(currentUser?.isCloud)refreshTourneyList();}
-async function startOnlineTourneyBracket(){
-  if(!activeTourney||activeTourney.hostId!==currentUser.id)return;
-  const bots=[...FAMOUS].sort(()=>Math.random()-.5);let bi=0;
-  while(activeTourney.participants.length<activeTourney.size){const sl=activeTourney.participants.length;activeTourney.participants.push({slot:sl,userId:"AI_"+sl,userName:"IA",fighter:bots[bi++%bots.length],isAI:true});}
-  activeTourney.rounds=buildBracketRounds(activeTourney.participants,activeTourney.size).rounds;activeTourney.status="ACTIVE";await saveActiveTourney();renderTourneyView();
-}
+async function startOnlineTourneyBracket(){if(!activeTourney||activeTourney.hostId!==currentUser.id)return;const bots=[...FAMOUS].sort(()=>Math.random()-.5);let bi=0;while(activeTourney.participants.length<activeTourney.size){const sl=activeTourney.participants.length;activeTourney.participants.push({slot:sl,userId:"AI_"+sl,userName:"IA",fighter:bots[bi++%bots.length],isAI:true});}activeTourney.rounds=buildBracketRounds(activeTourney.participants,activeTourney.size).rounds;activeTourney.status="ACTIVE";await saveActiveTourney();renderTourneyView();}
 async function saveActiveTourney(){if(activeTourney?.isOnline&&sb)await sb.from("tournaments").update({state:activeTourney,updated_at:new Date().toISOString()}).eq("id",activeTourney.id);}
 const getParticipant=s=>activeTourney.participants.find(p=>p.slot===s);
-async function simulateTourneyAIMatch(ri,mi){
-  const m=activeTourney.rounds[ri][mi],p0=getParticipant(m.p0),p1=getParticipant(m.p1);if(!p0||!p1)return;
-  const f0=hydrateFighter(p0.fighter,0),f1=hydrateFighter(p1.fighter,1),d=(f0.beltScore+f0.exp*1.2+f0.stats.atk*.5)-(f1.beltScore+f1.exp*1.2+f1.stats.atk*.5);
-  await recordTourneyWinner(ri,mi,Math.random()<Math.min(.92,Math.max(.08,1/(1+Math.exp(-d/18))))?m.p0:m.p1,Math.random()<.45?"Soumission (Simulé)":"Points (Simulé)");
-}
+async function simulateTourneyAIMatch(ri,mi){const m=activeTourney.rounds[ri][mi],p0=getParticipant(m.p0),p1=getParticipant(m.p1);if(!p0||!p1)return;const f0=hydrateFighter(p0.fighter,0),f1=hydrateFighter(p1.fighter,1),d=(f0.beltScore+f0.exp*1.2+f0.stats.atk*.5)-(f1.beltScore+f1.exp*1.2+f1.stats.atk*.5);await recordTourneyWinner(ri,mi,Math.random()<Math.min(.92,Math.max(.08,1/(1+Math.exp(-d/18))))?m.p0:m.p1,Math.random()<.45?"Soumission (Simulé)":"Points (Simulé)");}
 async function launchTourneyMatch(ri,mi){
-  const m=activeTourney.rounds[ri][mi],p0=getParticipant(m.p0),p1=getParticipant(m.p1);if(!p0||!p1)return;
-  const link={tourneyId:activeTourney.id,isOnline:activeTourney.isOnline,rIdx:ri,mIdx:mi};
-  if(p0.isAI||p1.isAI){
-    const h0=!p0.isAI,hp=h0?p0:p1,ap=h0?p1:p0;playSfx("score");activeOnlineMatchId=null;
-    game={ruleset:activeTourney.ruleset,mode:"AI",aiLevel:"SMART",fighters:[hydrateFighter(hp.fighter,0),hydrateFighter(ap.fighter,1)],userIds:[hp.userId,"AI_BOT"],userNames:[hp.userName,"IA"],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:{...link,humanSlot:hp.slot,aiSlot:ap.slot},logs:[`Tournoi ${activeTourney.name} !`]};
-    document.getElementById("hubScreen").classList.add("hidden");document.getElementById("battleScreen").classList.remove("hidden");paintSplashes=[];callouts=[];triggerSplash("TOURNOI !","#f5b700",480,220);renderBattleUI();
-  }else{
-    if(m.matchCode){openOnlineMatch(m.matchCode);return;}
-    const f0=hydrateFighter(p0.fighter,0),f1=hydrateFighter(p1.fighter,1),code=Math.random().toString(36).substring(2,8).toUpperCase();
-    const st={ruleset:activeTourney.ruleset,mode:"ONLINE",fighters:[f0,f1],userIds:[p0.userId,p1.userId],userNames:[p0.userName,p1.userName],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:{...link,p0Slot:m.p0,p1Slot:m.p1},logs:[`Tournoi ${activeTourney.name} !`]};
-    const{error}=await sb.from("matches").insert({id:code,host_id:p0.userId,guest_id:p1.userId,active_user_id:p0.userId,state:st});if(error)return showToast(error.message);
-    m.matchCode=code;await saveActiveTourney();openOnlineMatch(code);
-  }
+  const m=activeTourney.rounds[ri][mi],p0=getParticipant(m.p0),p1=getParticipant(m.p1);if(!p0||!p1)return;const link={tourneyId:activeTourney.id,isOnline:activeTourney.isOnline,rIdx:ri,mIdx:mi};
+  if(p0.isAI||p1.isAI){const h0=!p0.isAI,hp=h0?p0:p1,ap=h0?p1:p0;playSfx("score");activeOnlineMatchId=null;game={ruleset:activeTourney.ruleset,mode:"AI",aiLevel:"SMART",fighters:[hydrateFighter(hp.fighter,0),hydrateFighter(ap.fighter,1)],userIds:[hp.userId,"AI_BOT"],userNames:[hp.userName,"IA"],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:{...link,humanSlot:hp.slot,aiSlot:ap.slot},logs:[`Tournoi ${activeTourney.name} !`]};document.getElementById("hubScreen").classList.add("hidden");document.getElementById("battleScreen").classList.remove("hidden");paintSplashes=[];callouts=[];triggerSplash("TOURNOI !","#f5b700",480,220);renderBattleUI();}
+  else{if(m.matchCode){openOnlineMatch(m.matchCode);return;}const f0=hydrateFighter(p0.fighter,0),f1=hydrateFighter(p1.fighter,1),code=Math.random().toString(36).substring(2,8).toUpperCase(),st={ruleset:activeTourney.ruleset,mode:"ONLINE",fighters:[f0,f1],userIds:[p0.userId,p1.userId],userNames:[p0.userName,p1.userName],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:{...link,p0Slot:m.p0,p1Slot:m.p1},logs:[`Tournoi ${activeTourney.name} !`]};const{error}=await sb.from("matches").insert({id:code,host_id:p0.userId,guest_id:p1.userId,active_user_id:p0.userId,state:st});if(error)return showToast(error.message);m.matchCode=code;await saveActiveTourney();openOnlineMatch(code);}
 }
-async function recordTourneyWinner(ri,mi,winSlot,method){
-  let t=activeTourney;if(game?.tournamentLink?.isOnline&&sb){const{data}=await sb.from("tournaments").select("*").eq("id",game.tournamentLink.tourneyId).single();if(data)t=data.state;}
-  if(!t||!t.rounds[ri])return;const m=t.rounds[ri][mi];if(m.winner!==null)return;m.winner=winSlot;m.method=method;
-  if(ri+1<t.rounds.length){const nm=t.rounds[ri+1][Math.floor(mi/2)];if(mi%2===0)nm.p0=winSlot;else nm.p1=winSlot;}else{t.status="FINISHED";t.champion=winSlot;}
-  activeTourney=t;await saveActiveTourney();if(!document.getElementById("tourneyView").classList.contains("hidden"))renderTourneyView();
-}
+async function recordTourneyWinner(ri,mi,winSlot,method){let t=activeTourney;if(game?.tournamentLink?.isOnline&&sb){const{data}=await sb.from("tournaments").select("*").eq("id",game.tournamentLink.tourneyId).single();if(data)t=data.state;}if(!t||!t.rounds[ri])return;const m=t.rounds[ri][mi];if(m.winner!==null)return;m.winner=winSlot;m.method=method;if(ri+1<t.rounds.length){const nm=t.rounds[ri+1][Math.floor(mi/2)];if(mi%2===0)nm.p0=winSlot;else nm.p1=winSlot;}else{t.status="FINISHED";t.champion=winSlot;}activeTourney=t;await saveActiveTourney();if(!document.getElementById("tourneyView").classList.contains("hidden"))renderTourneyView();}
 function renderTourneyView(){
   document.getElementById("tourneyHub").classList.add("hidden");document.getElementById("tourneyView").classList.remove("hidden");document.getElementById("closeTourneyBtn").classList.remove("hidden");
   const v=document.getElementById("tourneyView"),t=activeTourney;
-  if(t.status==="OPEN"){
-    v.innerHTML=`<div style="background:rgba(0,0,0,0.3);padding:14px;border-radius:12px;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b style="font-size:20px;font-family:var(--head);color:var(--gold)">${t.name}</b> • Code : <b style="color:var(--cyan);font-size:18px">${t.id}</b></div><span class="move-tag">${t.participants.length}/${t.size} Inscrits</span></div><div class="roster-grid" style="margin-top:12px">${t.participants.map((p,i)=>`<div class="roster-item"><div><b>#${i+1} ${p.fighter.name}</b><br><small style="color:var(--muted)">${p.userName} • ${beltFr(p.fighter.belt)}</small></div></div>`).join("")}</div>${t.hostId===currentUser.id?`<button class="cta gold" style="margin-top:14px" onclick="startOnlineTourneyBracket()">Démarrer le Tournoi (compléter avec l'IA)</button>`:`<p style="color:var(--muted);font-size:13px;margin-top:12px">En attente de l'organisateur...</p>`}</div>`;return;
-  }
+  if(t.status==="OPEN"){v.innerHTML=`<div style="background:rgba(0,0,0,0.3);padding:14px;border-radius:12px;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b style="font-size:20px;font-family:var(--head);color:var(--gold)">${t.name}</b> • Code : <b style="color:var(--cyan);font-size:18px">${t.id}</b></div><span class="move-tag">${t.participants.length}/${t.size} Inscrits</span></div><div class="roster-grid" style="margin-top:12px">${t.participants.map((p,i)=>`<div class="roster-item"><div><b>#${i+1} ${p.fighter.name}</b><br><small style="color:var(--muted)">${p.userName} • ${beltFr(p.fighter.belt)}</small></div></div>`).join("")}</div>${t.hostId===currentUser.id?`<button class="cta gold" style="margin-top:14px" onclick="startOnlineTourneyBracket()">Démarrer le Tournoi (compléter avec l'IA)</button>`:`<p style="color:var(--muted);font-size:13px;margin-top:12px">En attente de l'organisateur...</p>`}</div>`;return;}
   let html="";if(t.champion!==null){const ch=getParticipant(t.champion);html+=`<div class="champ-banner">🏆 CHAMPION : ${ch.fighter.name.toUpperCase()} (${ch.userName}) !</div>`;}
   html+=`<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--muted)"><span><b>${t.name}</b> (${t.ruleset==="IBJJF_GI"?"Gi":"No-Gi"})</span><span>Code : <b>${t.id}</b></span></div><div class="bracket-wrap">`;
   t.rounds.forEach((rnd,ri)=>{
@@ -705,268 +612,23 @@ async function saveMatchToHistory(winnerIdx,method){
   if(!game||game._savedHistory)return;game._savedHistory=true;
   const{winType,subName}=extractWinMeta(method),f0=game.fighters[0],f1=game.fighters[1],uids=game.userIds||[currentUser.id,game.mode==="AI"?"AI_BOT":"LOCAL_P2"],unames=game.userNames||[currentUser.name,game.mode==="AI"?"IA":"Joueur 2"];
   const rec={id:activeOnlineMatchId?"onl_"+activeOnlineMatchId:"loc_"+Date.now()+"_"+Math.floor(Math.random()*999),p1_user_id:uids[0]||currentUser.id,p1_name:unames[0]||f0.name,p1_fighter:f0.name,p2_user_id:uids[1]||"AI_BOT",p2_name:unames[1]||f1.name,p2_fighter:f1.name,winner_slot:winnerIdx,win_type:winType,sub_name:subName,method,ruleset:game.ruleset,mode:game.tournamentLink?"TOURNEY":game.mode,p1_pts:f0.points,p2_pts:f1.points,created_at:new Date().toISOString()};
-  if(currentUser?.isCloud&&sb)await sb.from("match_history").upsert(rec,{onConflict:"id"});
+  if(currentUser?.isCloud&&sb){const{error}=await sb.from("match_history").upsert(rec,{onConflict:"id"});if(error)showToast("Erreur Stats : "+error.message);}
   else{const a=JSON.parse(localStorage.getItem("mc_local_history")||"[]");a.unshift(rec);localStorage.setItem("mc_local_history",JSON.stringify(a.slice(0,100)));}
 }
 async function refreshStatsView(){
-  const f=document.getElementById("statsFilter").value;let rows=[];
-  if(currentUser?.isCloud&&sb){const{data,error}=await sb.from("match_history").select("*").order("created_at",{ascending:false}).limit(250);if(error){document.getElementById("leaderboardBody").innerHTML=`<tr><td colspan="7" style="color:var(--gold)">SQL "match_history" requis pour les stats en ligne !</td></tr>`;return;}rows=data||[];}
-  else rows=JSON.parse(localStorage.getItem("mc_local_history")||"[]");
-  const flt=rows.filter(r=>f==="ONLINE"?(r.mode==="ONLINE"||r.mode==="TOURNEY"):f==="AI"?r.mode==="AI":true),sm={};
+  const f=document.getElementById("statsFilter").value;let rows=[];const sm={};
   const ens=(uid,name)=>{if(!uid||uid==="AI_BOT"||uid==="LOCAL_P2"||uid.startsWith("AI_"))return null;if(!sm[uid])sm[uid]={uid,name,played:0,wins:0,losses:0,subWins:0,gi:0,nogi:0,subs:{}};return sm[uid];};
+  if(currentUser?.isCloud&&sb){
+    const{data:profs}=await sb.from("player_profiles").select("id,pseudo");(profs||[]).forEach(p=>ens(p.id,p.pseudo));
+    const{data,error}=await sb.from("match_history").select("*").order("created_at",{ascending:false}).limit(250);
+    if(error){document.getElementById("leaderboardBody").innerHTML=`<tr><td colspan="7" style="color:var(--gold)">Erreur : ${error.message}</td></tr>`;return;}
+    rows=data||[];
+  }else{ens(currentUser.id,currentUser.name);rows=JSON.parse(localStorage.getItem("mc_local_history")||"[]");}
+  const flt=rows.filter(r=>f==="ONLINE"?(r.mode==="ONLINE"||r.mode==="TOURNEY"):f==="AI"?r.mode==="AI":true);
   flt.forEach(r=>{[[ens(r.p1_user_id,r.p1_name),0],[ens(r.p2_user_id,r.p2_name),1]].forEach(([st,sl])=>{if(!st)return;st.played++;if(r.ruleset==="IBJJF_GI")st.gi++;else st.nogi++;if(r.winner_slot===sl){st.wins++;if(r.win_type==="SUB"&&r.sub_name){st.subWins++;st.subs[r.sub_name]=(st.subs[r.sub_name]||0)+1;}}else st.losses++;});});
   const fav=s=>{const e=Object.entries(s).sort((a,b)=>b[1]-a[1]);return e.length?`${e[0][0]} (${e[0][1]}x)`:"Aucune";};
   const me=sm[currentUser?.id]||{played:0,wins:0,losses:0,subWins:0,gi:0,nogi:0,subs:{}},mr=me.played?Math.round((me.wins/me.played)*100):0;
   document.getElementById("myStatsKpis").innerHTML=`<div class="kpi-box"><div class="kpi-val">${me.played}</div><div class="kpi-lbl">Parties (${me.gi} Gi / ${me.nogi} No-Gi)</div></div><div class="kpi-box"><div class="kpi-val" style="color:var(--lime)">${me.wins} - ${me.losses}</div><div class="kpi-lbl">Victoires - Défaites</div></div><div class="kpi-box"><div class="kpi-val" style="color:var(--gold)">${mr}%</div><div class="kpi-lbl">Taux de Victoire</div></div><div class="kpi-box"><div class="kpi-val" style="font-size:17px;color:var(--magenta)">${fav(me.subs)}</div><div class="kpi-lbl">Soumission Préférée</div></div>`;
   const bd=Object.values(sm).sort((a,b)=>(b.wins-a.wins)||((b.wins/(b.played||1))-(a.wins/(a.played||1))));
-  document.getElementById("leaderboardBody").innerHTML=bd.length?bd.map((p,i)=>`<tr class="${p.uid===currentUser?.id?'me-row':''}"><td><b>#${i+1}</b></td><td><b>${p.name}</b></td><td>${p.played}</td><td><span style="color:var(--lime)">${p.wins}</span> - <span style="color:var(--magenta)">${p.losses}</span></td><td><b>${p.played?Math.round(p.wins/p.played*100):0}%</b></td><td>${p.subWins}</td><td style="color:var(--gold)">${fav(p.subs)}</td></tr>`).join(""):`<tr><td colspan="7" style="color:var(--muted)">Aucun combat enregistré.</td></tr>`;
-  document.getElementById("recentHistoryList").innerHTML=flt.slice(0,15).map(r=>`<div class="roster-item"><div><b>🏆 ${r.winner_slot===0?r.p1_name+" ("+r.p1_fighter+")":r.p2_name+" ("+r.p2_fighter+")"}</b> a battu ${r.winner_slot===0?r.p2_name+" ("+r.p2_fighter+")":r.p1_name+" ("+r.p1_fighter+")"}<br><small style="color:var(--muted)">${r.method} • ${r.ruleset==="IBJJF_GI"?"Gi":"No-Gi"} (${r.p1_pts}-${r.p2_pts})</small></div><small style="color:var(--muted);white-space:nowrap">${new Date(r.created_at).toLocaleDateString("fr-BE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")||"<small style='color:var(--muted)'>Aucun combat.</small>";
-}
-
-let game=null,animTick=0,shakeTimer=0,paintSplashes=[],callouts=[];
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,Math.round(v)));
-function startMatch(){
-  playSfx("score");activeOnlineMatchId=null;const all=getAllFighters(),mode=document.getElementById("playMode").value,f0=hydrateFighter(all.find(x=>x.id===document.getElementById("p1Select").value),0),f1=hydrateFighter(all.find(x=>x.id===document.getElementById("p2Select").value),1);
-  game={ruleset:document.getElementById("rulesetSelect").value,mode,aiLevel:document.getElementById("aiDifficulty").value,fighters:[f0,f1],userIds:[currentUser.id,mode==="AI"?"AI_BOT":"LOCAL_P2"],userNames:[currentUser.name,mode==="AI"?"IA":"Joueur 2"],round:1,maxRounds:10,attacker:0,phase:"ATTACK",pendingMove:null,position:"STANDING",topPlayer:null,subThreat:null,over:false,winner:null,winMethod:"",lastClash:null,tournamentLink:null,logs:[]};
-  document.getElementById("hubScreen").classList.add("hidden");document.getElementById("battleScreen").classList.remove("hidden");paintSplashes=[];callouts=[];addLog(`Début : ${f0.name} vs ${f1.name}`);triggerSplash("COMBAT !","#00d2ff",480,220);renderBattleUI();
-}
-function exitMatch(){const wt=!!game?.tournamentLink;if(sb&&matchChannel){sb.removeChannel(matchChannel);matchChannel=null;}game=null;activeOnlineMatchId=null;document.getElementById("battleScreen").classList.add("hidden");document.getElementById("hubScreen").classList.remove("hidden");if(wt&&activeTourney){switchTab("tourney");renderTourneyView();}else if(currentUser?.isCloud)refreshOnlineRooms();}
-
-function getAttackChoices(){
-  const f=game.fighters[game.attacker],isTop=game.topPlayer===game.attacker,pos=game.position,isGi=game.ruleset==="IBJJF_GI";
-  if(game.subThreat)return[{id:"SUB_FINISH",cat:"SUB",catLbl:"SOUMISSION",label:`Serrer : ${game.subThreat.name}`,desc:"Tenter le tapout !",cost:18,stat:"atk",tags:["SUBHUNTER"]},{id:"SUB_SWITCH",cat:"ATK",catLbl:"TRANSITION",label:"Enchaîner 2e attaque",desc:"Clé de bras / Dos",cost:16,stat:"pass",tags:["SPEED"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Maintenir & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"res",tags:[]}];
-  if(pos==="STANDING")return[
-    {id:"BLAST_DOUBLE",cat:"TAKE",catLbl:"PROJECTION",label:"Double Leg Explosif",desc:"2 pts (4 ADCC net)",cost:18,stat:"str",tags:["WRESTLER"]},
-    {id:"SINGLE_LEG",cat:"TAKE",catLbl:"PROJECTION",label:"Single Leg",desc:"Amenée au sol",cost:15,stat:"str",tags:["WRESTLER"]},
-    {id:"UCHI_MATA",cat:"TAKE",catLbl:"JUDO",label:"Uchi Mata (Judo)",desc:"Vers 100kg !",cost:20,stat:"pass",tags:["WRESTLER","SPEED"]},
-    {id:"SNAP_DOWN",cat:"ATK",catLbl:"LUTTE",label:"Snap Down -> Headlock",desc:"Setup étranglement",cost:14,stat:"press",tags:["WRESTLER","SUBHUNTER"]},
-    {id:"COLLAR_DRAG",cat:"TAKE",catLbl:"DÉSÉQUILIBRE",label:isGi?"Collar Drag":"Arm Drag",desc:"Vers le dos",cost:15,stat:"pass",tags:["SPEED","GUARD"]},
-    {id:"IMANARI",cat:"LEG",catLbl:"JAMBES",label:"Imanari Roll",desc:"Entrée clé de jambe",cost:22,stat:"leg",tags:["LEGLOCK"]},
-    {id:"FLYING_ARM",cat:"SUB",catLbl:"SOUMISSION",label:"Clé de Bras Volante",desc:"Aérien risqué !",cost:24,stat:"atk",illegalGi:isGi&&f.belt==="White",tags:["SUBHUNTER"]},
-    {id:"PULL_GUARD",cat:"SETUP",catLbl:"GARDE",label:"Tirer la Garde",desc:(!isGi&&game.round>game.maxRounds/2)?"-1 pt ADCC":"Garde Fermée",cost:7,stat:"guard",tags:["GUARD"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Gérer Distance (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}
-  ];
-  if(pos==="CLOSED_GUARD"||pos==="OPEN_GUARD")return isTop?[
-    {id:"BODY_LOCK",cat:"PASS",catLbl:"PASSAGE",label:"Passage Body Lock",desc:"3 pts Passage",cost:18,stat:"press",tags:["PRESSURE"]},
-    {id:"TOREANDO",cat:"PASS",catLbl:"PASSAGE",label:"Passage Toreando",desc:"3 pts Vitesse",cost:16,stat:"pass",tags:["SPEED"]},
-    {id:"KNEE_CUT",cat:"PASS",catLbl:"PASSAGE",label:"Passage Knee Cut",desc:"3 pts tranchant",cost:16,stat:"press",tags:["PRESSURE","SPEED"]},
-    {id:"OVER_UNDER",cat:"PASS",catLbl:"PASSAGE",label:"Passage Over-Under",desc:"Pression lourde",cost:19,stat:"press",tags:["PRESSURE"]},
-    {id:"DROP_LEG",cat:"LEG",catLbl:"JAMBES",label:"Descendre en Clé de Jambe",desc:"Ashi Garami",cost:19,stat:"leg",tags:["LEGLOCK"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Posture & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"def",tags:[]}
-  ]:[
-    {id:"SCISSOR_SWEEP",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Ciseaux / Hip Bump",desc:"2 pts Balayage",cost:15,stat:"guard",tags:["GUARD"]},
-    {id:"FLOWER_SWEEP",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Pendule / Fleur",desc:"Vers la Montée !",cost:18,stat:"guard",tags:["GUARD"]},
-    {id:"BERIMBOLO",cat:"PASS",catLbl:"INVERSION",label:"Berimbolo !",desc:"Inversion vers le Dos",cost:23,stat:"pass",tags:["SPEED","GUARD"]},
-    {id:"TRIANGLE",cat:"SUB",catLbl:"SOUMISSION",label:"Étranglement Triangle",desc:"Verrouiller Triangle",cost:19,stat:"atk",tags:["SUBHUNTER","GUARD"]},
-    {id:"OMOPLATA",cat:"SUB",catLbl:"SOUMISSION",label:"Omoplata",desc:"Clé d'épaule / Sweep",cost:18,stat:"guard",tags:["GUARD","SUBHUNTER"]},
-    {id:"KIMURA_GUARD",cat:"SUB",catLbl:"SOUMISSION",label:"Kimura depuis Garde",desc:"Balayage + soumission",cost:17,stat:"str",tags:["SUBHUNTER"]},
-    {id:"LEG_ENTRY",cat:"LEG",catLbl:"JAMBES",label:"Entrée K-Guard / Ashi",desc:"Attaquer jambes",cost:18,stat:"leg",tags:["LEGLOCK"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Fermer Garde & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}
-  ];
-  if(pos==="HALF_GUARD")return isTop?[
-    {id:"CROSSFACE",cat:"PASS",catLbl:"PASSAGE",label:"Crossface Pression",desc:"3 pts vers 100kg",cost:18,stat:"press",tags:["PRESSURE"]},
-    {id:"FLOAT_PASS",cat:"PASS",catLbl:"PASSAGE",label:"Passage Tripod / Float",desc:"3 pts agile",cost:17,stat:"pass",tags:["SPEED"]},
-    {id:"KIMURA_TOP",cat:"SUB",catLbl:"SOUMISSION",label:"Piège Kimura (Top)",desc:"Kimura / Dos",cost:19,stat:"atk",tags:["SUBHUNTER"]},
-    {id:"DARCE_TOP",cat:"SUB",catLbl:"SOUMISSION",label:"Darce Choke (Top)",desc:"Étranglement",cost:20,stat:"atk",tags:["SUBHUNTER"]},
-    {id:"BACKSTEP_LEG",cat:"LEG",catLbl:"JAMBES",label:"Backstep Saddle",desc:"Clé de jambe",cost:18,stat:"leg",tags:["LEGLOCK"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Pression & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"press",tags:[]}
-  ]:[
-    {id:"COYOTE",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Coyote",desc:"2 pts lutte",cost:17,stat:"guard",tags:["GUARD","WRESTLER"]},
-    {id:"DEEP_HALF",cat:"SWEEP",catLbl:"BALAYAGE",label:"Deep Half Waiter Sweep",desc:"Renversement",cost:18,stat:"guard",tags:["GUARD"]},
-    {id:"JOHN_WAYNE",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage John Wayne",desc:"Levier genou",cost:14,stat:"guard",tags:["GUARD"]},
-    {id:"DARCE_BOT",cat:"SUB",catLbl:"SOUMISSION",label:"Guillotine / Darce",desc:"Contre-étranglement",cost:21,stat:"atk",tags:["SUBHUNTER"]},
-    {id:"CALF_SLICER",cat:"LEG",catLbl:"JAMBES",label:"Truck -> Calf Slicer",desc:"Compression mollet",cost:22,stat:"leg",illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt),tags:["LEGLOCK"]},
-    {id:"FRAME_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Knee Shield & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"def",tags:[]}
-  ];
-  if(pos==="SIDE_CONTROL"||pos==="KNEE_ON_BELLY")return isTop?[
-    {id:"KOB",cat:"ATK",catLbl:"CONTRÔLE",label:"Genou sur le Ventre",desc:"2 pts",cost:12,stat:"press",tags:["PRESSURE"]},
-    {id:"MOUNT_UP",cat:"ATK",catLbl:"CONTRÔLE",label:"Passer en Montée",desc:isGi?"4 pts Montée":"2 pts Montée",cost:16,stat:"press",tags:["PRESSURE"]},
-    {id:"CHAIR_SIT",cat:"ATK",catLbl:"CONTRÔLE",label:"Gift Wrap -> Dos",desc:"Prendre le dos",cost:18,stat:"pass",tags:["SPEED","PRESSURE"]},
-    {id:"VON_FLUE",cat:"SUB",catLbl:"SOUMISSION",label:"Bras-Tête / Von Flue",desc:"Étranglement",cost:19,stat:"press",tags:["PRESSURE","SUBHUNTER"]},
-    {id:"KIMURA_SIDE",cat:"SUB",catLbl:"SOUMISSION",label:"Kimura Nord-Sud",desc:"Clé d'épaule",cost:19,stat:"atk",tags:["SUBHUNTER"]},
-    {id:"NS_CHOKE",cat:"SUB",catLbl:"SOUMISSION",label:"Étranglement Nord-Sud",desc:"Étranglement",cost:20,stat:"press",tags:["SUBHUNTER"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Rester Lourd (+20 End.)",desc:"Récupérer",cost:-20,stat:"press",tags:[]}
-  ]:[
-    {id:"BUGGY",cat:"SUB",catLbl:"SOUMISSION",label:"Buggy Choke !",desc:"Surprise dessous !",cost:24,stat:"guard",tags:["SUBHUNTER","GUARD"]},
-    {id:"SHRIMP",cat:"ESC",catLbl:"SORTIE",label:"Langouste & Re-Garde",desc:"Garde Fermée",cost:15,stat:"def",tags:["GUARD"]},
-    {id:"UNDERHOOK_ESC",cat:"ESC",catLbl:"SORTIE",label:"Underhook Dogfight",desc:"Remonter Top",cost:18,stat:"str",tags:["WRESTLER"]},
-    {id:"GHOST",cat:"ESC",catLbl:"SORTIE",label:"Ghost Escape",desc:"Debout !",cost:20,stat:"pass",tags:["SPEED"]},
-    {id:"TREX_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"T-Rex & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}
-  ];
-  if(pos==="MOUNT"||pos==="BACK_CONTROL")return isTop?[
-    {id:"FINISH_SUB",cat:"SUB",catLbl:"SOUMISSION",label:pos==="MOUNT"?"Clé de Bras / Croisé":"Étranglement Arrière",desc:"Haute finition !",cost:20,stat:"atk",tags:["SUBHUNTER"]},
-    {id:"EZEKIEL",cat:"SUB",catLbl:"SOUMISSION",label:pos==="MOUNT"?"Ezekiel":"Short Choke",desc:"Étouffant",cost:18,stat:"press",tags:["PRESSURE","SUBHUNTER"]},
-    {id:"TWISTER",cat:"SUB",catLbl:"SOUMISSION",label:"Le Twister !",desc:"ADCC Légal / Gi=DQ",cost:22,stat:"atk",illegalGi:isGi,tags:["SUBHUNTER"]},
-    {id:"CONTROL_ADV",cat:"ATK",catLbl:"CONTRÔLE",label:pos==="MOUNT"?"Prendre le Dos":"Triangle de Corps",desc:"Contrôle",cost:14,stat:"press",tags:["PRESSURE"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Maintenir & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"res",tags:[]}
-  ]:[
-    {id:"UPA",cat:"ESC",catLbl:"SORTIE",label:"Pontage Upa",desc:"Garde Top !",cost:19,stat:"str",tags:["WRESTLER"]},
-    {id:"ELBOW_ESC",cat:"ESC",catLbl:"SORTIE",label:"Sortie Coude-Genou",desc:"Demi-Garde",cost:16,stat:"def",tags:["GUARD"]},
-    {id:"PEEL_HOOKS",cat:"ESC",catLbl:"SORTIE",label:"Enlever Crochets",desc:"Sortir du dos",cost:18,stat:"def",tags:[]},
-    {id:"NECK_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Défense cou & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}
-  ];
-  return[
-    {id:"INSIDE_HH",cat:"LEG",catLbl:"JAMBES",label:"Clé de Talon Intérieure",desc:"ADCC (Gi=DQ)",cost:20,stat:"leg",illegalGi:isGi,tags:["LEGLOCK"]},
-    {id:"OUTSIDE_HH",cat:"LEG",catLbl:"JAMBES",label:"Clé de Talon Extérieure",desc:"ADCC (Gi=DQ)",cost:19,stat:"leg",illegalGi:isGi,tags:["LEGLOCK"]},
-    {id:"ANKLE_LOCK",cat:"LEG",catLbl:"JAMBES",label:"Clé de Cheville Droite",desc:"Légale Gi/No-Gi",cost:16,stat:"leg",tags:["LEGLOCK"]},
-    {id:"TOE_HOLD",cat:"LEG",catLbl:"JAMBES",label:"Toe Hold",desc:"Gi < Marron=DQ",cost:18,stat:"leg",illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt),tags:["LEGLOCK"]},
-    {id:"KNEEBAR",cat:"LEG",catLbl:"JAMBES",label:"Clé de Genou",desc:"Gi < Marron=DQ",cost:19,stat:"leg",illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt),tags:["LEGLOCK"]},
-    {id:"CRAB_RIDE",cat:"PASS",catLbl:"DOS",label:"Berimbolo 50/50",desc:"Prise de Dos",cost:22,stat:"pass",tags:["SPEED"]},
-    {id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Verrouiller & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"res",tags:[]}
-  ];
-}
-function getDefenseResponses(atk){
-  if(atk.cost<0)return[{id:"R_PRESS",label:"Mettre la Pression",desc:"Empêcher sa pause",stat:"press",synergyCats:["SETUP"],bonus:.15,cost:10},{id:"R_TIMING",label:"Attaque Éclair",desc:"Sur le reset",stat:"pass",synergyCats:["SETUP"],bonus:.10,cost:18},{id:"R_MATCH",label:"Souffler Aussi (+16 End.)",desc:"Récupérer",stat:"res",synergyCats:[],bonus:.05,cost:-16}];
-  const rec={id:"R_BREATHE",label:"Défense Éco & Souffle (+15 End.)",desc:"Reprendre son souffle",stat:"res",synergyCats:[],bonus:.04,cost:-15};
-  if(atk.cat==="TAKE")return[{id:"R_SPRAWL",label:"Sprawl & Headlock",desc:"Contre Lutte !",stat:"def",synergyIds:["BLAST_DOUBLE","SINGLE_LEG"],bonus:.18,cost:14},{id:"R_WHIZZER",label:"Whizzer & Hanches",desc:"Contre Judo/Drag",stat:"str",synergyIds:["UCHI_MATA","COLLAR_DRAG"],bonus:.18,cost:14},{id:"R_GUILLOTINE",label:"Sauter Guillotine !",desc:"Contre risqué",stat:"atk",synergyIds:["BLAST_DOUBLE","SINGLE_LEG"],bonus:.08,cost:20,counterSub:"Guillotine"},{id:"R_PULL",label:"Tirer la Garde",desc:"Repli Garde Fermée",stat:"guard",synergyCats:["TAKE"],bonus:.10,cost:8},rec];
-  if(atk.cat==="PASS")return[{id:"R_FRAME",label:"Knee Shield & Cadres",desc:"Contre Pression !",stat:"def",synergyIds:["BODY_LOCK","KNEE_CUT","OVER_UNDER","CROSSFACE"],bonus:.18,cost:13},{id:"R_LASSO",label:"Lasso / Spider",desc:"Contre Vitesse !",stat:"guard",synergyIds:["TOREANDO","FLOAT_PASS","BERIMBOLO","CRAB_RIDE"],bonus:.18,cost:14},{id:"R_SWEEP_CNT",label:"Contre-Balayage !",desc:"Inverser",stat:"guard",synergyCats:["PASS"],bonus:.07,cost:19,counterSweep:true},{id:"R_BUGGY_TRP",label:"Piège Buggy Choke !",desc:"Contre risqué",stat:"atk",synergyCats:["PASS"],bonus:.02,cost:22,counterSub:"Étranglement en Contre"},rec];
-  if(atk.cat==="SWEEP")return[{id:"R_BASE",label:"Base Large & Écraser",desc:"Bloquer par poids",stat:"press",synergyCats:["SWEEP"],bonus:.16,cost:13},{id:"R_BACKSTEP",label:"Contre Backstep",desc:"Stoppe Bolo/Deep Half",stat:"pass",synergyIds:["BERIMBOLO","DEEP_HALF","FLOWER_SWEEP"],bonus:.18,cost:15},{id:"R_LEG_CNT",label:"Contre Clé de Jambe !",desc:"Attaquer jambes",stat:"leg",synergyCats:["SWEEP"],bonus:.05,cost:20,counterLeg:true},rec];
-  if(atk.cat==="LEG")return[{id:"R_HIDE_HEEL",label:"Cacher le Talon",desc:"Contre Heel Hook !",stat:"def",synergyIds:["INSIDE_HH","OUTSIDE_HH","IMANARI"],bonus:.20,cost:16},{id:"R_BOOT",label:"Faire la Botte",desc:"Contre Cheville/Toe Hold",stat:"str",synergyIds:["ANKLE_LOCK","TOE_HOLD","KNEEBAR","CALF_SLICER"],bonus:.18,cost:14},{id:"R_5050_CNT",label:"Course Clé de Jambe !",desc:"Réplique 50/50",stat:"leg",synergyCats:["LEG"],bonus:.06,cost:20,counterLeg:true},rec];
-  if(atk.cat==="SUB")return[{id:"R_TECH_ESC",label:"Posture & Mains",desc:"Défense propre",stat:"def",synergyCats:["SUB"],bonus:.16,cost:14},{id:"R_HITCH",label:"Hitchhiker / Stack",desc:"Contre Bras/Triangle",stat:"pass",synergyIds:["TRIANGLE","FLYING_ARM","FINISH_SUB","OMOPLATA"],bonus:.18,cost:16},{id:"R_EXPLODE",label:"Pontage Explosif",desc:"Cher en End.",stat:"str",synergyCats:["SUB"],bonus:.10,cost:26,counterSweep:true},{id:"R_STALL",label:"Tenir & Souffler (+12 End.)",desc:"Protéger",stat:"res",synergyCats:["SUB"],bonus:.10,cost:-12}];
-  return[{id:"R_SHUTDOWN",label:"Crossface & Base",desc:"Bloquer sortie",stat:"press",synergyCats:["ESC","ATK"],bonus:.16,cost:14},{id:"R_TRANSITION",label:"Temps d'Avance",desc:"Suivre hanches",stat:"pass",synergyCats:["ESC","ATK"],bonus:.14,cost:15},{id:"R_COUNTER_SUB",label:"Soumission en Contre !",desc:"Punir sortie",stat:"atk",synergyCats:["ESC"],bonus:.08,cost:20,counterSub:"Soumission en Contre"},rec];
-}
-
-function chooseAIAttack(){const ai=game.fighters[game.attacker],m=getAttackChoices();if(ai.stamina<=0)return m.find(x=>x.cost<0)||m[0];if(game.aiLevel==="SPAZ")return m[Math.floor(Math.random()*m.length)];const p=m.filter(x=>!x.illegalGi);if(ai.stamina<25){const r=p.find(x=>x.cost<0);if(r&&Math.random()<.8)return r;}return p.map(x=>{let s=(x.cost<0?40:ai.stats[x.stat])+(x.tags.includes(ai.pref)?18:0);if(game.ruleset==="ADCC_NOGI"&&game.round<=game.maxRounds/2&&x.cat==="SUB")s+=24;if(game.ruleset==="ADCC_NOGI"&&game.round>game.maxRounds/2&&x.id==="PULL_GUARD")s-=35;return{x,s:s+(Math.random()-.5)*(game.aiLevel==="CHAMP"?10:25)};}).sort((a,b)=>b.s-a.s)[0].x;}
-function chooseAIDefense(atk){const ai=game.fighters[1-game.attacker],r=getDefenseResponses(atk);if(ai.stamina<=0)return r.find(x=>x.cost<0)||r[0];if(game.aiLevel==="SPAZ")return r[Math.floor(Math.random()*r.length)];return r.map(x=>{const syn=(x.synergyIds?.includes(atk.id)||x.synergyCats?.includes(atk.cat))?x.bonus*100:0;let s=ai.stats[x.stat]+(game.aiLevel==="CHAMP"?syn*1.3:syn*.8);if(ai.stamina<25&&x.cost>15)s-=30;return{x,s:s+(Math.random()-.5)*(game.aiLevel==="CHAMP"?6:20)};}).sort((a,b)=>b.s-a.s)[0].x;}
-
-function computeClashProb(att,def,atk,resp){
-  const sA=att.stamina<=0?.55:att.stamina<25?.74:1,sD=def.stamina<=0?.55:def.stamina<25?.74:1,w=(att.weight-def.weight)*.24,pb=atk.tags?.includes(att.pref)?.08:0,ds=(resp.synergyIds?.includes(atk.id)||resp.synergyCats?.includes(atk.cat))?resp.bonus:0;
-  const cA=(att.stats[atk.stat]*.5+att.beltScore*.3+att.exp*1.1+w)*sA,cD=(def.stats[resp.stat]*.5+def.beltScore*.3+def.exp*1.1)*sD;
-  return{pAtt:Math.min(.95,Math.max(.05,1/(1+Math.exp(-(cA-cD)/18))+pb-ds)),defSynergy:ds};
-}
-function awardPts(i,pts,r){if(game.ruleset==="ADCC_NOGI"&&game.round<=game.maxRounds/2)return`${game.fighters[i].name} réussit : ${r} (0 pt 1re mi-temps)`;game.fighters[i].points+=pts;return`+${pts} pts pour ${game.fighters[i].name} (${r})`;}
-
-async function submitAttack(m){
-  if(game.over)return;const att=game.fighters[game.attacker];att.stamina=clamp(att.stamina-m.cost,0,100);
-  if(m.illegalGi){playSfx("sub");shakeTimer=14;const d=game.fighters[1-game.attacker];game.lastClash=`Faute IBJJF : ${att.name} a tenté "${m.label}" -> DQ !`;addLog(game.lastClash);triggerSplash("DQ ! ILLÉGAL","#ff2e63",480,220);await endMatch(d.idx,`Disqualification (${m.label})`);return;}
-  if(m.id==="PULL_GUARD"){playSfx("impact");game.position="CLOSED_GUARD";game.topPlayer=1-game.attacker;let n=`${att.name} tire la Garde Fermée.`;if(game.ruleset==="ADCC_NOGI"&&game.round>game.maxRounds/2){att.points-=1;n+=" (-1 pt ADCC)";}game.lastClash=n;addLog(n);triggerSplash("TIRAGE GARDE","#00d2ff",480,230);await finishRoundExchange();return;}
-  game.pendingMove=m;game.phase="DEFEND";playSfx("select");await syncOnlineIfActive();renderBattleUI();
-  const di=1-game.attacker;if(game.mode==="AI"&&di===1)setTimeout(()=>{if(game&&!game.over&&game.phase==="DEFEND")submitDefense(chooseAIDefense(m));},700);else if(game.mode==="PVP")showToast(`${game.fighters[di].name} : Réponds à "${m.label}" !`);
-}
-async function submitDefense(resp){
-  if(game.over||!game.pendingMove)return;const att=game.fighters[game.attacker],def=game.fighters[1-game.attacker],atk=game.pendingMove;def.stamina=clamp(def.stamina-resp.cost,0,100);
-  const{pAtt,defSynergy}=computeClashProb(att,def,atk,resp),roll=Math.random(),attWins=roll<pAtt,pA=Math.round(pAtt*100),pD=100-pA,rn=defSynergy>0?` (Contre -${Math.round(defSynergy*100)}%)`:"",gb=def.stamina<=5?.85:.45;let sum="";
-  if(attWins){
-    playSfx("score");shakeTimer=10;const up=pAtt<=.18?" EXPLOIT !":"";triggerSplash(up?"EXPLOIT !":atk.label.toUpperCase(),up?"#f5b700":"#00d2ff",att.idx===0?380:580,210);
-    if(atk.id==="SUB_FINISH"||(atk.cat==="SUB"&&roll<pAtt*gb&&game.position!=="STANDING")){playSfx("sub");shakeTimer=18;const ft=def.stamina<=5?" (épuisé !)":"";const sd=atk.id==="SUB_FINISH"&&game.subThreat?game.subThreat.name:atk.label;sum=`${att.name} l'emporte (${pA}% vs ${pD}%${rn})${up} : ${sd}${ft} -> ABANDON !`;game.lastClash=sum;addLog(sum);await endMatch(att.idx,`Soumission (${sd}${ft})`);return;}
-    else if(atk.cat==="SUB"||atk.id==="SNAP_DOWN"){playSfx("sub");game.subThreat={attacker:att.idx,name:atk.label};sum=`${att.name} verrouille "${atk.label}" (${pA}% vs ${pD}%${rn}) !${up}`;}
-    else if(atk.cat==="TAKE"){const cl=roll<pAtt*.35;game.position=cl?"SIDE_CONTROL":"HALF_GUARD";game.topPlayer=att.idx;sum=`${att.name} réussit ${atk.label} (${pA}% vs ${pD}%)${up} — ${awardPts(att.idx,(!game.ruleset.includes("IBJJF")&&cl)?4:2,"Projection")}.`;}
-    else if(atk.cat==="PASS"){if(atk.id==="BERIMBOLO"||atk.id==="CRAB_RIDE"){game.position="BACK_CONTROL";game.topPlayer=att.idx;sum=`${att.name} réussit ${atk.label} — ${awardPts(att.idx,game.ruleset==="IBJJF_GI"?4:3,"Prise de Dos")}.`;}else{game.position="SIDE_CONTROL";game.topPlayer=att.idx;sum=`${att.name} passe la garde (${pA}% vs ${pD}%)${up} — ${awardPts(att.idx,3,"Passage")}.`;}}
-    else if(atk.cat==="SWEEP"){game.position=atk.id==="FLOWER_SWEEP"?"MOUNT":"OPEN_GUARD";game.topPlayer=att.idx;sum=`${att.name} balaye (${pA}% vs ${pD}%)${up} — ${awardPts(att.idx,2,"Balayage")}.`;}
-    else if(atk.cat==="LEG"){if(game.position==="LEG_ENTANGLEMENT"){playSfx("sub");shakeTimer=18;sum=`${att.name} finalise ${atk.label} -> ABANDON !`;game.lastClash=sum;addLog(sum);await endMatch(att.idx,`Soumission (${atk.label})`);return;}else{game.position="LEG_ENTANGLEMENT";sum=`${att.name} attaque les jambes (${pA}% vs ${pD}%)${up} !`;}}
-    else if(atk.id==="KOB"){game.position="KNEE_ON_BELLY";sum=`${att.name} — ${awardPts(att.idx,2,"Genou sur le Ventre")}.`;}
-    else if(atk.id==="MOUNT_UP"){game.position="MOUNT";sum=`${att.name} — ${awardPts(att.idx,game.ruleset==="IBJJF_GI"?4:2,"Montée")}.`;}
-    else if(atk.id==="CHAIR_SIT"||(atk.id==="CONTROL_ADV"&&game.position==="MOUNT")){game.position="BACK_CONTROL";sum=`${att.name} — ${awardPts(att.idx,game.ruleset==="IBJJF_GI"?4:3,"Prise de Dos")}.`;}
-    else if(atk.cat==="ESC"){game.subThreat=null;if(atk.id==="UPA"||atk.id==="UNDERHOOK_ESC"){game.position="HALF_GUARD";game.topPlayer=att.idx;sum=`${att.name} renverse — ${awardPts(att.idx,2,"Renversement")}.`;}else if(atk.id==="GHOST"){game.position="STANDING";game.topPlayer=null;sum=`${att.name} revient Debout !`;}else{game.position="CLOSED_GUARD";sum=`${att.name} récupère la Garde.`;}}
-    else sum=`${att.name} reprend son souffle (${att.stamina}%).`;
-  }else{
-    playSfx("impact");shakeTimer=10;const ud=pD<=18?" DÉFENSE MIRACLE !":"";triggerSplash(resp.counterSub?"CONTRE SOUMISSION !":"CONTRÉ !","#ff2e63",def.idx===0?380:580,210);game.subThreat=null;
-    if(resp.counterSub){game.subThreat={attacker:def.idx,name:resp.counterSub};sum=`${def.name} contre et verrouille ${resp.counterSub} (${pD}% vs ${pA}%${rn}) !${ud}`;}
-    else if(resp.counterSweep){game.position="SIDE_CONTROL";game.topPlayer=def.idx;sum=`${def.name} contre (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx,2,"Contre-Renversement")} !${ud}`;}
-    else if(resp.counterLeg){game.position="LEG_ENTANGLEMENT";sum=`${def.name} contre vers les Clés de Jambes (${pD}% vs ${pA}%${rn}) !${ud}`;}
-    else if(resp.id==="R_PULL"){game.position="CLOSED_GUARD";game.topPlayer=att.idx;sum=`${def.name} tire la Garde Fermée.`;}
-    else if(atk.cat==="LEG"||atk.id==="FLYING_ARM"){game.position="SIDE_CONTROL";game.topPlayer=def.idx;sum=`${def.name} bloque (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx,3,"Passage en Contre")} !`;}
-    else{if(game.ruleset==="IBJJF_GI"&&atk.cat==="SUB"&&Math.random()<.35)att.advantages++;sum=`${def.name} gagne l'échange ! "${resp.label}" bloque "${atk.label}" (${pD}% vs ${pA}%${rn}).${ud}`;}
-  }
-  game.lastClash=sum;addLog(sum);await finishRoundExchange();
-}
-async function finishRoundExchange(){
-  game.pendingMove=null;game.phase="ATTACK";
-  if(game.round>=game.maxRounds&&game.attacker===1){const[f0,f1]=game.fighters;if(f0.points!==f1.points)return endMatch(f0.points>f1.points?0:1,`Points (${f0.points}-${f1.points})`);if(game.ruleset==="IBJJF_GI"&&f0.advantages!==f1.advantages)return endMatch(f0.advantages>f1.advantages?0:1,`Avantages (${f0.advantages}-${f1.advantages})`);return endMatch(Math.random()<.5?0:1,"Décision de l'Arbitre");}
-  if(game.attacker===1){game.round++;game.fighters.forEach(f=>f.stamina=clamp(f.stamina+4,0,100));}
-  game.attacker=1-game.attacker;await syncOnlineIfActive();renderBattleUI();
-  if(game.mode==="AI"&&game.attacker===1&&!game.over)setTimeout(()=>{if(game&&!game.over&&game.phase==="ATTACK")submitAttack(chooseAIAttack());},750);else if(game.mode==="PVP"&&!game.over)showToast(`Au tour de ${game.fighters[game.attacker].name} !`);
-}
-async function endMatch(wi,method){
-  game.over=true;game.winner=wi;game.winMethod=method;game.pendingMove=null;addLog(`VICTOIRE : ${game.fighters[wi].name} par ${method} !`);
-  await saveMatchToHistory(wi,method);await syncOnlineIfActive();
-  if(game.tournamentLink){const tl=game.tournamentLink;await recordTourneyWinner(tl.rIdx,tl.mIdx,tl.humanSlot!==undefined?(wi===0?tl.humanSlot:tl.aiSlot):(wi===0?tl.p0Slot:tl.p1Slot),method);}
-  renderBattleUI();
-}
-async function syncOnlineIfActive(){if(!sb||!activeOnlineMatchId)return;const ai=game.phase==="ATTACK"?game.attacker:(1-game.attacker);await sb.from("matches").update({active_user_id:ai===0?game._hostId:game._guestId,state:game,updated_at:new Date().toISOString()}).eq("id",activeOnlineMatchId);}
-function addLog(t){if(game){game.logs.unshift(t);game.logs=game.logs.slice(0,25);}renderLogs();}
-function renderLogs(){document.getElementById("battleLog").innerHTML=(game?.logs||[]).map(l=>`<div class="log-item">${l}</div>`).join("");}
-
-function renderBattleUI(){
-  const isGi=game.ruleset==="IBJJF_GI";document.getElementById("hudTurn").textContent=game.over?"FIN":`${String(game.round).padStart(2,'0')}/${game.maxRounds}`;
-  document.getElementById("hudPhase").textContent=isGi?"IBJJF GI":(game.round<=game.maxRounds/2?"ADCC 0-PT":"ADCC PTS");
-  document.getElementById("posOverlay").textContent=POS_LABELS[game.position]||game.position;
-  game.fighters.forEach((f,i)=>{document.getElementById("hudName"+i).textContent=f.name;document.getElementById("hudMeta"+i).textContent=`${beltFr(f.belt)} • ${f.weight}kg • End: ${f.stamina}%`;document.getElementById("hudStam"+i).style.width=f.stamina+"%";document.getElementById("hudScore"+i).textContent=isGi?`${f.points} PTS • ${f.advantages} ADV`:`${f.points} PTS`;});
-  const ce=document.getElementById("clashSummary");if(game.lastClash){ce.classList.remove("hidden");ce.textContent=game.lastClash;}else ce.classList.add("hidden");
-  const bn=document.getElementById("phaseBanner"),tt=document.getElementById("phaseTitle"),sbEl=document.getElementById("phaseSub"),bg=document.getElementById("phaseBadge"),dk=document.getElementById("movesDeck"),eb=document.getElementById("exitMatchBtn");dk.innerHTML="";
-  if(game.over){bn.className="phase-banner";tt.textContent=`Vainqueur : ${game.fighters[game.winner].name}`;sbEl.textContent=`Victoire par ${game.winMethod}`;bg.textContent="FIN";eb.textContent=game.tournamentLink?"🏆 Retour au Tableau":"Retour au Salon";eb.classList.remove("hidden");return;}
-  eb.classList.add("hidden");const ai=game.phase==="ATTACK"?game.attacker:(1-game.attacker),af=game.fighters[ai],myTurn=game.mode!=="ONLINE"||(currentUser?.id===(ai===0?game._hostId:game._guestId));
-  if(game.phase==="ATTACK"){
-    bn.className="phase-banner";tt.textContent=(game.mode==="AI"&&ai===1)?`L'IA (${af.name}) réfléchit...`:!myTurn?`En attente de ${af.name}...`:`${af.name} — Choisis une Technique`;
-    sbEl.textContent=af.stamina<=0?"⚠️ Épuisé (0% End.) — Reprends ton souffle !":game.subThreat?`Verrouillé : ${game.subThreat.name}`:`Position : ${POS_LABELS[game.position]||game.position}`;bg.textContent="ATTAQUE";
-    if((game.mode==="AI"&&ai===1)||!myTurn)return;
-    getAttackChoices().forEach(m=>{const b=document.createElement("button"),ir=m.cost<0,pm=m.tags?.includes(af.pref),df=m.cost>0&&af.stamina<=0;b.className=`move-card ${ir?"rec":m.cat==="SUB"?"sub":m.cat==="SETUP"?"def":""} ${m.illegalGi?"illegal":""}`;b.innerHTML=`<span class="move-tag">${m.catLbl||m.cat}${pm?" • +8%":""}</span><strong>${m.label}</strong><small>${m.illegalGi?"ILLÉGAL EN GI (DQ)":df?"Épuisé — Souffle d'abord":m.desc}</small><small style="color:var(--cyan)">${m.cost>0?"Coût : "+m.cost+" End.":"Récup +"+(-m.cost)+" End."}</small>`;b.disabled=df;b.onclick=()=>submitAttack(m);dk.appendChild(b);});
-  }else{
-    const attF=game.fighters[game.attacker],atk=game.pendingMove;bn.className="phase-banner defense";
-    tt.textContent=(game.mode==="AI"&&ai===1)?`${af.name} réagit...`:!myTurn?`Attente réponse ${af.name}...`:`${af.name} — Contrer ou Défendre !`;
-    sbEl.textContent=`${attF.name} tente : ${atk.label} !`+(af.stamina<=0?" ⚠️ Épuisé — option Souffle !":"");bg.textContent="RÉPONSE";
-    if((game.mode==="AI"&&ai===1)||!myTurn)return;
-    getDefenseResponses(atk).forEach(r=>{const b=document.createElement("button"),ir=r.cost<0,hs=r.synergyIds?.includes(atk.id)||r.synergyCats?.includes(atk.cat),df=r.cost>0&&af.stamina<=0;b.className=`move-card ${ir?"rec":r.counterSub?"sub":hs?"counter":"def"}`;b.innerHTML=`<span class="move-tag">${ir?"RÉCUPÉRATION":r.counterSub?"CONTRE SOUM.":hs?"BONNE LECTURE":"DÉFENSE"}</span><strong>${r.label}</strong><small>${df?"Épuisé — Prends Souffle":r.desc}</small><small style="color:var(--gold)">${r.cost>0?"Coût : "+r.cost+" End.":"Récup +"+(-r.cost)+" End."}</small>`;b.disabled=df;b.onclick=()=>submitDefense(r);dk.appendChild(b);});
-  }
-}
-
-function triggerSplash(t,c,x,y){callouts.push({text:t,color:c,x,y,life:55});for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*9;paintSplashes.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6+Math.random()*16,color:c,life:28+Math.random()*14});}}
-function drawSF6Fighter(ctx,x,y,f,pose,dir,isGi,tick,scale=1){
-  ctx.save();ctx.translate(x,y);ctx.scale(dir*scale,scale);
-  const bw={Lean:.88,Athletic:1,Stocky:1.15,Heavy:1.28}[f.body]||1,br=Math.sin(tick*.06)*2.5,tc=isGi?(f.look||"#f1f5f9"):(f.nogiTop||f.look||"#1e293b"),ns=f.nogiSleeve||"Short",nb=f.nogiBottom||"Shorts",bc=isGi?(f.look||"#f1f5f9"):(f.nogiBottomColor||"#111827");
-  if(pose==="GROUND_BOT"){ctx.rotate(-Math.PI/2);ctx.translate(15,10);}else if(pose==="GROUND_TOP"){ctx.rotate(.42);ctx.translate(0,-10);}
-  if(pose==="STAND"){ctx.fillStyle="rgba(0,0,0,0.45)";ctx.beginPath();ctx.ellipse(0,12,42*bw,9,0,0,Math.PI*2);ctx.fill();}
-  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#090b12";ctx.lineWidth=3.5;
-  ctx.fillStyle=isGi?tc:(nb==="Spats"?bc:nb==="Both"?"#1e293b":f.skin);
-  ctx.beginPath();if(pose==="GUARD_BOT"){ctx.moveTo(-8,-10);ctx.quadraticCurveTo(22,-45,38,-12);ctx.lineTo(28,2);ctx.lineTo(-10,4);}else{ctx.moveTo(-14*bw,-28);ctx.lineTo(-26*bw,6);ctx.lineTo(-12*bw,8);ctx.lineTo(-2,-24);}ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();if(pose==="GUARD_BOT"){ctx.moveTo(4,-12);ctx.quadraticCurveTo(35,-35,45,4);ctx.lineTo(30,10);ctx.lineTo(0,4);}else{ctx.moveTo(8*bw,-28);ctx.lineTo(22*bw,8);ctx.lineTo(8*bw,10);ctx.lineTo(-4*bw,-24);}ctx.closePath();ctx.fill();ctx.stroke();
-  if(!isGi&&(nb==="Shorts"||nb==="Both")){ctx.fillStyle=bc;if(pose==="GUARD_BOT"){ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(18,-20);ctx.lineTo(22,-2);ctx.lineTo(-10,4);ctx.closePath();ctx.fill();ctx.stroke();}else{ctx.beginPath();ctx.moveTo(-18*bw,-28);ctx.lineTo(-23*bw,-8);ctx.lineTo(-5*bw,-8);ctx.lineTo(0,-20);ctx.lineTo(5*bw,-8);ctx.lineTo(21*bw,-8);ctx.lineTo(18*bw,-28);ctx.closePath();ctx.fill();ctx.stroke();}}
-  ctx.fillStyle=f.skin;if(pose!=="GUARD_BOT"){ctx.beginPath();ctx.ellipse(-20*bw,9,9,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(16*bw,10,9,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
-  ctx.fillStyle=tc;ctx.beginPath();ctx.moveTo(-24*bw,-92+br);ctx.quadraticCurveTo(0,-98+br,26*bw,-90+br);ctx.lineTo(18*bw,-24+br*.4);ctx.lineTo(-18*bw,-24+br*.4);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle="rgba(0,0,0,0.22)";ctx.beginPath();ctx.moveTo(-24*bw,-92+br);ctx.lineTo(-2*bw,-92+br);ctx.lineTo(-8*bw,-25);ctx.lineTo(-18*bw,-25);ctx.closePath();ctx.fill();
-  if(isGi){ctx.fillStyle=f.skin;ctx.beginPath();ctx.moveTo(-9,-92+br);ctx.lineTo(10,-92+br);ctx.lineTo(2,-62+br);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle="#0f172a";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-11,-92+br);ctx.lineTo(4,-42+br);ctx.stroke();ctx.beginPath();ctx.moveTo(12,-92+br);ctx.lineTo(0,-56+br);ctx.stroke();ctx.lineWidth=3.5;ctx.strokeStyle="#090b12";ctx.fillStyle=f.beltColor||"#f1f5f9";ctx.beginPath();ctx.roundRect(-20*bw,-36+br*.4,40*bw,9,3);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(4,-28+br*.4);ctx.lineTo(16,-12+br*.4);ctx.lineTo(8,-10+br*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=f.belt==="Black"?"#dc2626":"#111";ctx.fillRect(10*bw-12,-35+br*.4,12,7);ctx.fillStyle="#fff";for(let s=0;s<Math.min(4,f.stripes||0);s++)ctx.fillRect(10*bw-10+s*2.6,-34+br*.4,1.5,5);}
-  else{ctx.fillStyle=f.beltColor||"#00d2ff";ctx.fillRect(-19*bw,-30+br*.4,38*bw,5);ctx.strokeRect(-19*bw,-30+br*.4,38*bw,5);}
-  ctx.fillStyle=(isGi||ns==="Long")?tc:f.skin;ctx.beginPath();ctx.moveTo(-20*bw,-86+br);ctx.lineTo(-34*bw,-60+br);ctx.lineTo(-14*bw,-54+br);ctx.lineTo(-12*bw,-76+br);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle=f.skin;ctx.beginPath();ctx.arc(2,-110+br,16,Math.PI,0);ctx.lineTo(17,-102+br);ctx.quadraticCurveTo(8,-90+br,-2,-93+br);ctx.quadraticCurveTo(-13,-95+br,-14,-110+br);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle="#111";ctx.beginPath();ctx.moveTo(5,-110+br);ctx.lineTo(14,-112+br);ctx.lineTo(13,-108+br);ctx.closePath();ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(9,-110+br,3,2);
-  if(f.beard==="Beard"){ctx.fillStyle="#1c1917";ctx.beginPath();ctx.moveTo(-11,-103+br);ctx.quadraticCurveTo(4,-88+br,17,-101+br);ctx.lineTo(14,-93+br);ctx.quadraticCurveTo(2,-87+br,-10,-96+br);ctx.closePath();ctx.fill();}
-  ctx.fillStyle="#1c1917";
-  if(f.hair==="Spiky"){ctx.beginPath();ctx.moveTo(-15,-114+br);ctx.lineTo(-18,-128+br);ctx.lineTo(-6,-122+br);ctx.lineTo(2,-135+br);ctx.lineTo(9,-124+br);ctx.lineTo(20,-129+br);ctx.lineTo(16,-114+br);ctx.closePath();ctx.fill();ctx.stroke();}
-  else if(f.hair==="Curly / Afro"){ctx.beginPath();ctx.arc(-1,-120+br,21,Math.PI*.85,Math.PI*2.05);ctx.closePath();ctx.fill();ctx.stroke();}
-  else if(f.hair==="Braids"){ctx.beginPath();ctx.arc(0,-116+br,17,Math.PI,0);ctx.fill();ctx.stroke();[-16,-11,-6].forEach(bx=>ctx.fillRect(bx,-114+br,4,24));}
-  else if(f.hair==="Ponytail"){ctx.beginPath();ctx.arc(1,-115+br,16,Math.PI,0);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-14,-116+br);ctx.quadraticCurveTo(-34,-114+br,-28,-88+br);ctx.quadraticCurveTo(-20,-98+br,-12,-108+br);ctx.closePath();ctx.fill();ctx.stroke();}
-  else if(f.hair==="Long"){ctx.beginPath();ctx.moveTo(-18,-116+br);ctx.quadraticCurveTo(0,-134+br,18,-116+br);ctx.lineTo(14,-110+br);ctx.lineTo(-10,-110+br);ctx.lineTo(-16,-84+br);ctx.lineTo(-22,-90+br);ctx.closePath();ctx.fill();ctx.stroke();}
-  else if(f.hair==="Buzz"){ctx.beginPath();ctx.arc(1,-114+br,16.5,Math.PI*1.05,Math.PI*1.98);ctx.closePath();ctx.fill();}
-  else if(f.hair==="Headband"){ctx.fillStyle="#ff2e63";ctx.fillRect(-15,-118+br,32,6);ctx.strokeRect(-15,-118+br,32,6);ctx.beginPath();ctx.moveTo(-15,-115+br);ctx.lineTo(-32,-106+br);ctx.lineTo(-28,-114+br);ctx.closePath();ctx.fill();}
-  ctx.fillStyle=(isGi||ns==="Long")?tc:f.skin;ctx.beginPath();ctx.moveTo(14*bw,-84+br);ctx.lineTo(36*bw,-70+br);ctx.lineTo(44*bw,-80+br);ctx.lineTo(36*bw,-88+br);ctx.lineTo(18*bw,-72+br);ctx.closePath();ctx.fill();ctx.stroke();
-  if(!isGi&&ns==="Short"){ctx.fillStyle=tc;ctx.beginPath();ctx.moveTo(14*bw,-84+br);ctx.lineTo(28*bw,-76+br);ctx.lineTo(28*bw,-84+br);ctx.lineTo(18*bw,-72+br);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.fillStyle=f.skin;ctx.beginPath();ctx.arc(44*bw,-82+br,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
-}
-function arenaLoop(){
-  animTick++;const c=document.getElementById("arenaCanvas");
-  if(c&&game){
-    const ctx=c.getContext("2d");ctx.save();if(shakeTimer>0){shakeTimer--;ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);}
-    const isGi=game.ruleset==="IBJJF_GI",bg=ctx.createLinearGradient(0,0,0,540);
-    if(isGi){bg.addColorStop(0,"#0b132b");bg.addColorStop(.55,"#1c2541");bg.addColorStop(1,"#0f172a");}else{bg.addColorStop(0,"#12071e");bg.addColorStop(.55,"#240b36");bg.addColorStop(1,"#090a12");}
-    ctx.fillStyle=bg;ctx.fillRect(0,0,960,540);
-    const s1=ctx.createRadialGradient(280,40,10,280,260,320);s1.addColorStop(0,"rgba(0,210,255,0.16)");s1.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=s1;ctx.fillRect(0,0,960,540);
-    const s2=ctx.createRadialGradient(680,40,10,680,260,320);s2.addColorStop(0,"rgba(255,46,99,0.16)");s2.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=s2;ctx.fillRect(0,0,960,540);
-    ctx.fillStyle="rgba(255,255,255,0.04)";ctx.fillRect(280,65,400,90);ctx.strokeStyle="rgba(255,255,255,0.1)";ctx.lineWidth=2;ctx.strokeRect(280,65,400,90);
-    ctx.fillStyle="rgba(255,255,255,0.22)";ctx.font="800 italic 34px 'Barlow Condensed',sans-serif";ctx.textAlign="center";ctx.fillText(isGi?"CHAMPIONNAT DU MONDE IBJJF":"SCÈNE MONDIALE ADCC NO-GI",480,122);
-    ctx.fillStyle=isGi?"#1e3a8a":"#1e293b";ctx.beginPath();ctx.moveTo(80,315);ctx.lineTo(880,315);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.fill();
-    ctx.strokeStyle=isGi?"#ef4444":"#00d2ff";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(80,315);ctx.lineTo(880,315);ctx.stroke();
-    paintSplashes=paintSplashes.filter(p=>p.life>0);paintSplashes.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.92;p.vy*=.92;p.life--;ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;});
-    const[f0,f1]=game.fighters,gx=480,gy=435;
-    if(game.position==="STANDING"){drawSF6Fighter(ctx,gx-115,gy,f0,"STAND",1,isGi,animTick,1.45);drawSF6Fighter(ctx,gx+115,gy,f1,"STAND",-1,isGi,animTick+20,1.45);}
-    else{const ti=game.topPlayer!==null?game.topPlayer:0,tf=game.fighters[ti],bf=game.fighters[1-ti],bp=(game.position==="CLOSED_GUARD"||game.position==="OPEN_GUARD")?"GUARD_BOT":"GROUND_BOT";drawSF6Fighter(ctx,gx-25,gy+15,bf,bp,1,isGi,animTick,1.4);const off={CLOSED_GUARD:[55,10],OPEN_GUARD:[75,4],HALF_GUARD:[35,10],SIDE_CONTROL:[0,-12],KNEE_ON_BELLY:[8,-35],MOUNT:[-8,-24],BACK_CONTROL:[-52,8],LEG_ENTANGLEMENT:[85,18]}[game.position]||[0,0];drawSF6Fighter(ctx,gx+off[0],gy+off[1],tf,"GROUND_TOP",-1,isGi,animTick+12,1.4);}
-    if(game.subThreat){ctx.strokeStyle=`rgba(255,46,99,${.4+.35*Math.sin(animTick*.18)})`;ctx.lineWidth=8;ctx.strokeRect(18,18,924,504);ctx.fillStyle="rgba(255,46,99,0.9)";ctx.font="800 italic 24px 'Barlow Condensed',sans-serif";ctx.textAlign="center";ctx.fillText(`MENACE : ${game.subThreat.name.toUpperCase()}`,480,62);}
-    callouts=callouts.filter(co=>co.life>0);callouts.forEach(co=>{co.y-=.7;co.life--;ctx.globalAlpha=Math.min(1,co.life/18);ctx.font="800 italic 44px 'Barlow Condensed',sans-serif";ctx.textAlign="center";ctx.strokeStyle="#080a10";ctx.lineWidth=7;ctx.strokeText(co.text,co.x,co.y);ctx.fillStyle=co.color;ctx.fillText(co.text,co.x,co.y);ctx.globalAlpha=1;});
-    ctx.restore();
-  }
-  requestAnimationFrame(arenaLoop);
-}
-initAuth();requestAnimationFrame(arenaLoop);
-</script>
-</body>
-</html>
-```
+  document.getElementById("leaderboardBody").innerHTML=bd.length?bd.map((p,i)=>`<tr class="${p.uid===currentUser?.id?'me-row':''}"><td><b>#${i+1}</b></td><td><b>${p.name}</b></td><td>${p.played}</td><td><span style="color:var(--lime)">${p.wins}</span> - <span style="color:var(--magenta)">${p.losses}</span></td><td><b>${p.played?Math.round(p.wins/p.played*100):0}%</b></td><td>${p.subWins}</td><td style="color:var(--gold)">${fav(p.subs)}</td></tr>`).join(""):`<tr><td colspan="7" style="color:var(--muted)">Aucun joueur enregistré.</td></tr>`;
+  document.getElementById("recentHistoryList").innerHTML=flt.slice(0,20).map(r=>`<div class="roster-item finished-match"><div><b>🏆 Vainqueur : ${r.winner_slot===0?r.p1_name+" ("+r.p1_fighter+")":r.p2_name+" ("+r.p2_fighter+")"}</b> <small style="color:var(--muted)">vs ${r.
