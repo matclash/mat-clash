@@ -1,3 +1,22 @@
+
+Fais le même modèle de combat pour les parrties entre amis.
+Pour le tournoi en ligne, je veux aussi que celui-ci puisse être créé et que les amis puissent le rejoindre par après. Donc pas d'office à remplir par de l'IA. Une fois que le tournoi est complet, il peut commencer. Il faut aussi alors un petit podium et des médailles pour les 3 premiers.
+Pour les tournois ça peut être avec 4 combattants, mais alors en mode poule, ou alors avec 8 ou 16 mais en mode élimantion directe.
+11:11 AM
+Voici la mise à jour complète (sans rien à toucher dans Supabase, juste **`index.html` à copier-coller sur GitHub**).
+
+### Nouveautés incluses :
+- **Même combat fluide contre les Amis et contre l'IA :** 1 seul coup par tour chacun (`Toi -> Ton Ami -> Toi -> Ton Ami`), sans menu « Réponse » confus.
+- **Tournois en ligne sans remplissage IA automatique :** Le tournoi reste ouvert aux inscriptions jusqu'à ce qu'il soit **complet**, puis tu peux le lancer *(un petit bouton optionnel permet d'ajouter un bot seulement si tu veux tester)*.
+- **2 formats de Tournois :** **4 combattants en mode Poule** (tout le monde affronte tout le monde + classement live) ou **8 / 16 combattants en Élimination Directe** (avec Petite Finale pour la 3e place).
+- **Podium & Médailles (🥇 Or, 🥈 Argent, 🥉 Bronze)** affichés pour les 3 premiers à la fin du tournoi !
+
+### Mettre à jour sur GitHub :
+1. Clique sur **Copier** dans la boîte ci-dessous.
+2. Sur GitHub (`mat-clash` $\rightarrow$ `index.html`), clique sur **`✏️`** $\rightarrow$ `Ctrl + A` $\rightarrow$ `Backspace` $\rightarrow$ `Ctrl + V` $\rightarrow$ **`Commit changes`**.
+3. Attends ~45 secondes et actualise (`Ctrl + Shift + R`).
+
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -23,7 +42,7 @@
 <style>
   :root {
     --bg: #080a10; --surface: rgba(18, 22, 36, 0.88); --border: rgba(255, 255, 255, 0.11);
-    --cyan: #00d2ff; --magenta: #ff2e63; --gold: #f5b700; --lime: #10b981;
+    --cyan: #00d2ff; --magenta: #ff2e63; --gold: #f5b700; --lime: #10b981; --bronze: #cd7f32;
     --text: #f8fafc; --muted: #94a3b8; --head: 'Barlow Condensed', sans-serif; --body: 'Inter', system-ui, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -45,6 +64,7 @@
   .cta.primary { background: linear-gradient(135deg, var(--cyan) 0%, #2563eb 50%, var(--magenta) 100%); color: #fff; }
   .cta.secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
   .cta.gold { background: linear-gradient(135deg, #f5b700, #ea580c); color: #090b12; }
+  .cta:disabled { opacity: 0.4; cursor: not-allowed; }
   canvas.preview { width: 116px; height: 116px; border-radius: 14px; background: radial-gradient(circle, #1e2642 0%, #090b12 100%); border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0; }
   .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   @media (max-width: 520px) { .sliders { grid-template-columns: repeat(2, 1fr); } }
@@ -68,14 +88,27 @@
   th { font-family: var(--head); font-size: 14px; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.03); white-space: nowrap; }
   td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
   tr.me-row { background: rgba(0, 210, 255, 0.08); }
+
+  /* Podium */
+  .podium-wrap { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; align-items: end; margin: 14px 0 18px 0; text-align: center; }
+  .podium-step { border-radius: 14px 14px 8px 8px; padding: 14px 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+  .podium-1 { min-height: 145px; background: linear-gradient(180deg, rgba(245,183,0,0.28), rgba(245,183,0,0.08)); border: 2px solid var(--gold); box-shadow: 0 0 24px rgba(245,183,0,0.22); }
+  .podium-2 { min-height: 115px; background: linear-gradient(180deg, rgba(203,213,225,0.24), rgba(203,213,225,0.06)); border: 2px solid #cbd5e1; }
+  .podium-3 { min-height: 95px; background: linear-gradient(180deg, rgba(205,127,50,0.24), rgba(205,127,50,0.06)); border: 2px solid var(--bronze); }
+  .podium-medal { font-size: 32px; line-height: 1; }
+  .podium-name { font-family: var(--head); font-size: 19px; font-weight: 800; color: #fff; text-transform: uppercase; line-height: 1.05; }
+  .podium-sub { font-size: 11px; color: var(--muted); }
+
+  /* Bracket & Poule */
   .bracket-wrap { display: flex; gap: 14px; overflow-x: auto; padding: 10px 2px; }
   .bracket-col { min-width: 240px; flex: 1; display: flex; flex-direction: column; gap: 12px; justify-content: space-around; }
   .bracket-col-title { font-family: var(--head); font-size: 16px; color: var(--cyan); font-weight: 800; text-transform: uppercase; text-align: center; }
   .b-match { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
   .b-match.mine { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,210,255,0.18); }
+  .b-match.bronze { border-color: rgba(205,127,50,0.5); }
   .b-slot { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); font-size: 12px; }
   .b-slot.win { background: rgba(16,185,129,0.18); color: var(--lime); font-weight: 700; border: 1px solid rgba(16,185,129,0.4); }
-  .champ-banner { background: linear-gradient(135deg, rgba(245,183,0,0.25), rgba(255,46,99,0.2)); border: 2px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; font-family: var(--head); font-size: 26px; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
+
   .broadcast-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: linear-gradient(180deg, rgba(20,25,42,0.95), rgba(10,12,20,0.95)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; }
   .fighter-hud { display: flex; flex-direction: column; gap: 6px; }
   .fighter-hud.right { text-align: right; }
@@ -103,7 +136,6 @@
   .move-card.sub { border-color: rgba(255,46,99,0.45); background: rgba(255,46,99,0.08); }
   .move-card.def { border-color: rgba(245,183,0,0.45); background: rgba(245,183,0,0.07); }
   .move-card.rec { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.12); }
-  .move-card.counter { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.1); }
   .move-card.illegal { border-style: dashed; border-color: #ff4d4d; }
   .move-card strong { font-family: var(--head); font-size: 17px; font-weight: 700; color: #fff; line-height: 1.1; }
   .move-card small { font-size: 11px; color: var(--muted); line-height: 1.3; }
@@ -135,7 +167,7 @@
 
   <div id="authScreen" class="glass">
     <h2 style="font-family:var(--head); font-size:28px; margin:0 0 4px 0; text-transform:uppercase;">Connexion & Création de Compte</h2>
-    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Crée ton compte avec ton club pour apparaître en ligne, défier tes amis et enregistrer tes statistiques.</p>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">Crée ton compte avec ton club pour apparaître en ligne, défier tes amis et rejoindre les tournois.</p>
     <div class="grid-2">
       <div style="background:rgba(0,0,0,0.28); padding:16px; border-radius:14px; border:1px solid var(--border);">
         <h3 style="font-family:var(--head); font-size:22px; margin:0 0 8px 0;">COMPTE EN LIGNE</h3>
@@ -177,7 +209,7 @@
         <div><label>Mode de jeu</label><select id="playMode" onchange="toggleAIMenu()"><option value="AI">Solo contre l'IA intelligente</option><option value="PVP">2 Joueurs Local (sur 1 téléphone)</option></select></div>
         <div><label>Règlement & Arène (Gi ou No-Gi)</label><select id="rulesetSelect" onchange="renderLobbyPreviews()"><option value="IBJJF_GI">IBJJF Championnat du Monde (Gi / Kimono)</option><option value="ADCC_NOGI">ADCC Submission Fighting (No-Gi / Grappling)</option></select></div>
       </div>
-      <div id="aiConfigRow"><label>Niveau de l'IA</label><select id="aiDifficulty"><option value="SPAZ">IA Débutante (Risquée)</option><option value="SMART" selected>IA Compétiteur (Lit tes attaques)</option><option value="CHAMP">IA Champion du Monde (Impitoyable)</option></select></div>
+      <div id="aiConfigRow"><label>Niveau de l'IA</label><select id="aiDifficulty"><option value="SPAZ">IA Débutante (Risquée)</option><option value="SMART" selected>IA Compétiteur (Équilibrée)</option><option value="CHAMP">IA Champion du Monde (Impitoyable)</option></select></div>
       <div class="grid-2" style="margin-top:14px;">
         <div style="background:rgba(0,210,255,0.05); padding:14px; border-radius:14px; border:1px solid rgba(0,210,255,0.28);">
           <div style="font-family:var(--head); font-size:16px; color:var(--cyan); font-weight:800;">COIN A — VOUS</div>
@@ -293,7 +325,7 @@
             <div style="font-family:var(--head); font-size:19px; color:var(--gold); font-weight:800;">CRÉER UN TOURNOI</div>
             <label>Nom de l'événement</label><input type="text" id="tName" value="Open du Club" />
             <div class="grid-2">
-              <div><label>Combattants</label><select id="tSize"><option value="4">4 Combattants</option><option value="8">8 Combattants</option></select></div>
+              <div><label>Format du Tournoi</label><select id="tSize"><option value="4">4 Combattants (Mode Poule)</option><option value="8">8 Combattants (Élimination Directe)</option><option value="16">16 Combattants (Élimination Directe)</option></select></div>
               <div><label>Règlement</label><select id="tRules"><option value="IBJJF_GI">IBJJF (Gi)</option><option value="ADCC_NOGI">ADCC (No-Gi)</option></select></div>
             </div>
             <label>Ton combattant inscrit</label><select id="tFighterSelect"></select>
@@ -303,8 +335,8 @@
             </div>
           </div>
           <div style="background:rgba(0,0,0,0.28); padding:14px; border-radius:14px; border:1px solid var(--border);">
-            <div style="font-family:var(--head); font-size:19px; color:var(--cyan); font-weight:800;">S'INSCRIRE À UN TOURNOI EN LIGNE</div>
-            <p style="font-size:12px; color:var(--muted); margin:6px 0;">Entre le code ou clique sur un tournoi disponible :</p>
+            <div style="font-family:var(--head); font-size:19px; color:var(--cyan); font-weight:800;">REJOINDRE UN TOURNOI EN LIGNE</div>
+            <p style="font-size:12px; color:var(--muted); margin:6px 0;">Entre le code ou inscris-toi dans un tournoi ci-dessous. Le tournoi démarre dès qu'il est complet !</p>
             <div style="display:flex; gap:8px; margin-top:8px;">
               <input type="text" id="tJoinCode" placeholder="Code (6 car.)" style="margin:0; text-transform:uppercase;" />
               <button class="cta primary" style="width:auto; padding:0 18px; font-size:16px;" onclick="joinOnlineTourney()">S'inscrire</button>
@@ -353,7 +385,7 @@
     <div class="stage-wrap"><canvas id="arenaCanvas" width="960" height="540"></canvas><div class="pos-pill" id="posOverlay">Debout</div></div>
     <div class="glass">
       <div id="clashSummary" class="clash-summary hidden"></div>
-      <div id="phaseBanner" class="phase-banner"><div><div class="phase-title" id="phaseTitle">Round 1</div><div class="phase-sub" id="phaseSub">Choisis ta technique</div></div><span id="phaseBadge" class="move-tag">INITIATIVE</span></div>
+      <div id="phaseBanner" class="phase-banner"><div><div class="phase-title" id="phaseTitle">Round 1</div><div class="phase-sub" id="phaseSub">Choisis ta technique</div></div><span id="phaseBadge" class="move-tag">TON TOUR</span></div>
       <div id="movesDeck" class="moves-grid"></div>
       <button id="exitMatchBtn" class="cta primary hidden" style="margin-top:12px;" onclick="exitMatch()">Continuer</button>
     </div>
@@ -433,20 +465,15 @@ let matchChannel = null, tourneyChannel = null, presenceChannel = null, challeng
 let onlineUserIds = new Set();
 
 async function initAuth() {
-  if (sb) {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) { await onSignedIn(session.user, true); return; }
-  }
-  const s = localStorage.getItem("mc_local_user");
-  if (s) { currentUser = JSON.parse(s); loadFightersAndEnterHub(); }
+  if (sb) { const { data: { session } } = await sb.auth.getSession(); if (session?.user) { await onSignedIn(session.user, true); return; } }
+  const s = localStorage.getItem("mc_local_user"); if (s) { currentUser = JSON.parse(s); loadFightersAndEnterHub(); }
 }
 
 async function signInEmail() {
   if (!sb) return setAuthMsg("Supabase non connecté.");
   const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value;
   if (!email || !password) return setAuthMsg("Entre ton e-mail et ton mot de passe.");
-  setAuthMsg("Connexion en cours...");
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  setAuthMsg("Connexion..."); const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) setAuthMsg(error.message); else await onSignedIn(data.user, true);
 }
 
@@ -460,15 +487,13 @@ async function signUpEmail() {
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: pseudo, club } } });
   if (error) setAuthMsg(error.message);
   else if (data.session && data.user) await onSignedIn(data.user, true);
-  else setAuthMsg("Compte créé ! Vérifie tes e-mails (ou désactive 'Confirm email' dans Supabase).");
+  else setAuthMsg("Compte créé ! Vérifie tes e-mails.");
 }
 
 function enterGuestMode() {
-  const h = document.getElementById("localHandle").value.trim() || "SpécialisteMat";
-  const club = document.getElementById("localClub").value.trim() || "Club Local";
+  const h = document.getElementById("localHandle").value.trim() || "SpécialisteMat", club = document.getElementById("localClub").value.trim() || "Club Local";
   currentUser = { id: "local_" + h.toLowerCase(), name: h, club, isCloud: false };
-  localStorage.setItem("mc_local_user", JSON.stringify(currentUser));
-  loadFightersAndEnterHub();
+  localStorage.setItem("mc_local_user", JSON.stringify(currentUser)); loadFightersAndEnterHub();
 }
 
 async function onSignedIn(user, isCloud) {
@@ -477,8 +502,7 @@ async function onSignedIn(user, isCloud) {
 }
 
 async function signOut() {
-  cleanupGlobalRealtime();
-  if (sb && currentUser?.isCloud) await sb.auth.signOut();
+  cleanupGlobalRealtime(); if (sb && currentUser?.isCloud) await sb.auth.signOut();
   localStorage.removeItem("mc_local_user"); currentUser = null; activeTourney = null;
   document.getElementById("hubScreen").classList.add("hidden"); document.getElementById("battleScreen").classList.add("hidden");
   document.getElementById("incomingChallengesBox").classList.add("hidden"); document.getElementById("authScreen").classList.remove("hidden");
@@ -487,8 +511,7 @@ async function signOut() {
 function setAuthMsg(m) { document.getElementById("authStatus").textContent = m; }
 
 async function loadFightersAndEnterHub() {
-  document.getElementById("authScreen").classList.add("hidden");
-  document.getElementById("hubScreen").classList.remove("hidden");
+  document.getElementById("authScreen").classList.add("hidden"); document.getElementById("hubScreen").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("userBadge").textContent = `${currentUser.isCloud ? "En ligne" : "Hors-ligne"} : ${currentUser.name}`;
 
@@ -504,13 +527,7 @@ async function loadFightersAndEnterHub() {
   }
 
   if (myFighters.length === 0) {
-    myFighters.push({
-      id: "c_" + Date.now(), name: currentUser.name, club: currentUser.club || "", isMain: true,
-      gender: "Male", skin: "#e0a97c", hair: "Spiky", beard: "None", body: "Athletic", belt: "Blue", stripes: 1,
-      weight: 76, exp: 3, pref: "BALANCED", look: "#1d4ed8", nogiTop: "#0284c7", nogiSleeve: "Short",
-      nogiBottom: "Shorts", nogiBottomColor: "#111827",
-      stats: { str:58, sta:60, res:56, atk:54, def:56, press:54, pass:55, leg:48, guard:56 }
-    });
+    myFighters.push({ id: "c_" + Date.now(), name: currentUser.name, club: currentUser.club || "", isMain: true, gender: "Male", skin: "#e0a97c", hair: "Spiky", beard: "None", body: "Athletic", belt: "Blue", stripes: 1, weight: 76, exp: 3, pref: "BALANCED", look: "#1d4ed8", nogiTop: "#0284c7", nogiSleeve: "Short", nogiBottom: "Shorts", nogiBottomColor: "#111827", stats: { str:58, sta:60, res:56, atk:54, def:56, press:54, pass:55, leg:48, guard:56 } });
     await persistFighters();
   }
   const mainF = myFighters.find(f => f.isMain) || myFighters[0];
@@ -518,8 +535,7 @@ async function loadFightersAndEnterHub() {
 
   buildStudioUI(); populateLobbySelects();
   if (currentUser.isCloud && sb) {
-    await upsertMyProfile();
-    initGlobalRealtime();
+    await upsertMyProfile(); initGlobalRealtime();
     refreshOnlineRooms(); refreshTourneyList(); refreshPlayersDirectory(); refreshChallenges(); refreshPublicMatches();
   }
 }
@@ -534,8 +550,7 @@ async function persistFighters() {
 async function upsertMyProfile() {
   if (!sb || !currentUser?.isCloud) return;
   const mainF = myFighters.find(f => f.isMain) || myFighters[0] || null;
-  const club = mainF?.club || currentUser.club || "";
-  await sb.from("player_profiles").upsert({ id: currentUser.id, pseudo: currentUser.name, club, main_fighter: mainF, last_seen: new Date().toISOString() });
+  await sb.from("player_profiles").upsert({ id: currentUser.id, pseudo: currentUser.name, club: mainF?.club || currentUser.club || "", main_fighter: mainF, last_seen: new Date().toISOString() });
 }
 
 function cleanupGlobalRealtime() {
@@ -545,8 +560,7 @@ function cleanupGlobalRealtime() {
 }
 
 function initGlobalRealtime() {
-  cleanupGlobalRealtime();
-  if (!sb || !currentUser?.isCloud) return;
+  cleanupGlobalRealtime(); if (!sb || !currentUser?.isCloud) return;
   presenceChannel = sb.channel("lobby_presence", { config: { presence: { key: currentUser.id } } });
   presenceChannel.on("presence", { event: "sync" }, () => {
     onlineUserIds = new Set(Object.keys(presenceChannel.presenceState()));
@@ -572,14 +586,12 @@ function initGlobalRealtime() {
 
 async function refreshPlayersDirectory() {
   if (!sb || !currentUser?.isCloud) return;
-  const el = document.getElementById("onlinePlayersList");
-  const { data, error } = await sb.from("player_profiles").select("*").order("last_seen", { ascending: false });
+  const el = document.getElementById("onlinePlayersList"), { data, error } = await sb.from("player_profiles").select("*").order("last_seen", { ascending: false });
   if (error) { el.innerHTML = `<small style="color:var(--gold)">Erreur profils : ${error.message}</small>`; return; }
   const now = Date.now(), others = (data || []).filter(p => p.id !== currentUser.id);
   others.sort((a, b) => ((onlineUserIds.has(b.id) || (now - new Date(b.last_seen).getTime() < 55000)) ? 1 : 0) - ((onlineUserIds.has(a.id) || (now - new Date(a.last_seen).getTime() < 55000)) ? 1 : 0));
   el.innerHTML = others.length ? others.map(p => {
-    const isOn = onlineUserIds.has(p.id) || (now - new Date(p.last_seen).getTime() < 55000);
-    const f = p.main_fighter, clubTxt = p.club || f?.club || "Sans club";
+    const isOn = onlineUserIds.has(p.id) || (now - new Date(p.last_seen).getTime() < 55000), f = p.main_fighter, clubTxt = p.club || f?.club || "Sans club";
     return `<div class="roster-item ${isOn ? 'online-user' : ''}"><div><div style="font-weight:800; font-size:14px;">${isOn ? "🟢" : "⚫"} ${p.pseudo} <small style="color:var(--cyan);">[${clubTxt}]</small></div><small style="color:var(--muted)">${f ? `${f.name} • ${beltFr(f.belt)} • ${f.weight}kg` : "Prêt"}</small><br><small style="color:${isOn ? 'var(--lime)' : 'var(--muted)'}; font-size:10px;">${isOn ? "En ligne maintenant" : "Hors-ligne"}</small></div><button class="chip-btn" style="background:linear-gradient(135deg,var(--cyan),#2563eb); color:#fff; border:none;" onclick="sendChallenge('${p.id}','${p.pseudo.replace(/'/g,"\\'")}')">⚔️ Défier</button></div>`;
   }).join("") : "<small style='color:var(--muted)'>Aucun autre joueur inscrit pour l'instant.</small>";
 }
@@ -629,15 +641,11 @@ async function respondChallenge(chId, accept) {
 
 async function refreshPublicMatches() {
   if (!sb || !currentUser?.isCloud) return;
-  const el = document.getElementById("publicFriendMatchesList");
-  const { data, error } = await sb.from("matches").select("*").order("updated_at", { ascending: false }).limit(20);
+  const el = document.getElementById("publicFriendMatchesList"), { data, error } = await sb.from("matches").select("*").order("updated_at", { ascending: false }).limit(20);
   if (error) return;
   const valid = (data || []).filter(m => m.state?.fighters?.[0] && m.state?.fighters?.[1]);
   el.innerHTML = valid.length ? valid.map(m => {
-    const st = m.state, f0 = st.fighters[0], f1 = st.fighters[1];
-    const u0 = st.userNames?.[0] || f0.name, u1 = st.userNames?.[1] || f1.name;
-    const rule = st.ruleset === "IBJJF_GI" ? "Gi" : "No-Gi";
-    const isMine = (m.host_id === currentUser.id || m.guest_id === currentUser.id);
+    const st = m.state, f0 = st.fighters[0], f1 = st.fighters[1], u0 = st.userNames?.[0] || f0.name, u1 = st.userNames?.[1] || f1.name, rule = st.ruleset === "IBJJF_GI" ? "Gi" : "No-Gi", isMine = (m.host_id === currentUser.id || m.guest_id === currentUser.id);
     if (st.over) {
       const winU = st.winner === 0 ? u0 : u1, winF = st.fighters[st.winner].name, loseU = st.winner === 0 ? u1 : u0;
       return `<div class="roster-item"><div><b>🏆 Vainqueur : ${winU} (${winF})</b> <small style="color:var(--muted)">vs ${loseU}</small><br><small style="color:var(--lime)">Gagné par : <b>${st.winMethod}</b></small> <small style="color:var(--muted)">• ${rule} (${f0.points}-${f1.points})</small></div><button class="chip-btn" onclick="openOnlineMatch('${m.id}', true)">👁️ Voir</button></div>`;
@@ -663,9 +671,7 @@ function studioShowNoGi() { studioPreviewGi = false; document.getElementById("st
 
 function buildStudioUI() {
   document.getElementById("studioSliders").innerHTML = STAT_KEYS.map(([k,l]) => `<div class="stat-card"><span>${l}<b id="cval_${k}">55</b></span><input type="range" id="cstat_${k}" min="15" max="99" value="55" oninput="document.getElementById('cval_${k}').textContent=this.value"/></div>`).join("");
-  refreshStudioList();
-  const main = myFighters.find(f => f.isMain) || myFighters[0];
-  if (main) { document.getElementById("editTarget").value = main.id; loadStudioTarget(); }
+  refreshStudioList(); const main = myFighters.find(f => f.isMain) || myFighters[0]; if (main) { document.getElementById("editTarget").value = main.id; loadStudioTarget(); }
 }
 
 function refreshStudioList() {
@@ -778,8 +784,7 @@ async function createOnlineRoom() {
     ruleset: document.getElementById("onlineRulesetSelect").value, mode: "ONLINE", fighters: [p1, null],
     userIds: [currentUser.id, null], userNames: [currentUser.name, null],
     round: 1, maxRounds: 10, attacker: 0, phase: "ATTACK", pendingMove: null, position: "STANDING", topPlayer: null, subThreat: null,
-    over: false, winner: null, winMethod: "", lastClash: null, tournamentLink: null,
-    logs: [`Salon ${code} créé par ${p1.name}. En attente !`]
+    over: false, winner: null, winMethod: "", lastClash: null, tournamentLink: null, logs: [`Salon ${code} créé par ${p1.name}. En attente !`]
   };
   const { error } = await sb.from("matches").insert({ id: code, host_id: currentUser.id, active_user_id: currentUser.id, state: st });
   if (error) { showToast(error.message); return null; }
@@ -824,20 +829,46 @@ async function openOnlineMatch(code, spectate = false) {
     game._spectate = (currentUser.id !== p.new.host_id && currentUser.id !== p.new.guest_id);
     renderLogs(); renderBattleUI();
     const myIdx = currentUser.id === game._hostId ? 0 : (currentUser.id === game._guestId ? 1 : -1);
-    const act = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker);
-    if (!game.over && myIdx >= 0 && act === myIdx) {
+    if (!game.over && myIdx >= 0 && game.attacker === myIdx) {
       playSfx("score"); showToast("À toi de jouer !");
       if (notifEnabled) new Notification("Mat Clash — À toi !", { body: game.lastClash || "Réponds sur le tatami !" });
     }
   }).subscribe();
 }
 
+// ==================== TOURNOIS (POULE 4 OU ÉLIMINATION DIRECTE 8/16 + PODIUM) ====================
+function buildPoolRounds(parts) {
+  const sh = [...parts].sort(() => Math.random() - 0.5);
+  const s = sh.map(p => p.slot);
+  // 4 combattants = 3 journées (6 matchs au total, chacun affronte tout le monde)
+  return {
+    type: "POOL",
+    rounds: [
+      [{ id:"p0_m0", p0:s[0], p1:s[1], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }, { id:"p0_m1", p0:s[2], p1:s[3], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }],
+      [{ id:"p1_m0", p0:s[0], p1:s[2], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }, { id:"p1_m1", p0:s[1], p1:s[3], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }],
+      [{ id:"p2_m0", p0:s[0], p1:s[3], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }, { id:"p2_m1", p0:s[1], p1:s[2], winner:null, matchCode:null, method:"", p0Pts:0, p1Pts:0, isSub:false }]
+    ]
+  };
+}
+
 function buildBracketRounds(parts, size) {
   const sh = [...parts].sort(() => Math.random() - 0.5), r0 = [];
   for (let i = 0; i < size; i += 2) r0.push({ id: `r0_m${i/2}`, p0: sh[i].slot, p1: sh[i+1].slot, winner: null, matchCode: null, method: "" });
   const rounds = [r0]; let cnt = r0.length / 2, rn = 1;
-  while (cnt >= 1) { const a = []; for (let i = 0; i < cnt; i++) a.push({ id: `r${rn}_m${i}`, p0: null, p1: null, winner: null, matchCode: null, method: "" }); rounds.push(a); cnt /= 2; rn++; }
-  return { participants: sh, rounds };
+  while (cnt >= 1) {
+    if (cnt === 1) {
+      // Finale + Petite Finale (3e place) !
+      rounds.push([
+        { id: `r${rn}_final`, p0: null, p1: null, winner: null, matchCode: null, method: "", isFinal: true },
+        { id: `r${rn}_bronze`, p0: null, p1: null, winner: null, matchCode: null, method: "", isBronze: true }
+      ]);
+      break;
+    } else {
+      const a = []; for (let i = 0; i < cnt; i++) a.push({ id: `r${rn}_m${i}`, p0: null, p1: null, winner: null, matchCode: null, method: "" });
+      rounds.push(a); cnt /= 2; rn++;
+    }
+  }
+  return { type: "BRACKET", rounds };
 }
 
 function createLocalTourney() {
@@ -846,8 +877,8 @@ function createLocalTourney() {
   const parts = [{ slot: 0, userId: currentUser.id, userName: currentUser.name, club: myF.club || currentUser.club || "", fighter: myF, isAI: false }];
   const bots = [...FAMOUS].sort(() => Math.random() - 0.5);
   for (let i = 1; i < size; i++) parts.push({ slot: i, userId: "AI_" + i, userName: "IA", club: bots[(i-1)%bots.length].club || "", fighter: bots[(i-1)%bots.length], isAI: true });
-  const { rounds } = buildBracketRounds(parts, size);
-  activeTourney = { id: "LOCAL", name, ruleset, size, isOnline: false, hostId: currentUser.id, status: "ACTIVE", participants: parts, rounds, champion: null };
+  const built = size === 4 ? buildPoolRounds(parts) : buildBracketRounds(parts, size);
+  activeTourney = { id: "LOCAL", name, ruleset, size, type: built.type, isOnline: false, hostId: currentUser.id, status: "ACTIVE", participants: parts, rounds: built.rounds, champion: null, podium: null };
   renderTourneyView();
 }
 
@@ -855,10 +886,11 @@ async function createOnlineTourney() {
   if (!sb || !currentUser?.isCloud) return showToast("Connecte-toi en ligne !");
   const size = parseInt(document.getElementById("tSize").value), ruleset = document.getElementById("tRules").value, name = document.getElementById("tName").value.trim() || "Tournoi du Club";
   const myF = getAllFighters().find(x => x.id === document.getElementById("tFighterSelect").value), code = Math.random().toString(36).substring(2,8).toUpperCase();
-  const tourney = { id: code, name, ruleset, size, isOnline: true, hostId: currentUser.id, status: "OPEN", participants: [{ slot: 0, userId: currentUser.id, userName: currentUser.name, club: myF.club || currentUser.club || "", fighter: myF, isAI: false }], rounds: [], champion: null };
+  const type = size === 4 ? "POOL" : "BRACKET";
+  const tourney = { id: code, name, ruleset, size, type, isOnline: true, hostId: currentUser.id, status: "OPEN", participants: [{ slot: 0, userId: currentUser.id, userName: currentUser.name, club: myF.club || currentUser.club || "", fighter: myF, isAI: false }], rounds: [], champion: null, podium: null };
   const { error } = await sb.from("tournaments").insert({ id: code, host_id: currentUser.id, state: tourney });
   if (error) return showToast("Erreur SQL Tournois : " + error.message);
-  showToast(`Tournoi ${code} créé !`); openOnlineTourney(code);
+  showToast(`Tournoi ${code} créé ! Attends que les amis s'inscrivent.`); openOnlineTourney(code);
 }
 
 async function joinOnlineTourney(codeOverride = null) {
@@ -874,7 +906,7 @@ async function joinOnlineTourney(codeOverride = null) {
     t.participants.push({ slot: t.participants.length, userId: currentUser.id, userName: currentUser.name, club: myF.club || currentUser.club || "", fighter: myF, isAI: false });
     const { error: uErr } = await sb.from("tournaments").update({ state: t, updated_at: new Date().toISOString() }).eq("id", code);
     if (uErr) return showToast(uErr.message);
-    showToast(`Inscrit dans ${t.name} !`);
+    showToast(`Inscrit dans ${t.name} (${t.participants.length}/${t.size}) !`);
   }
   openOnlineTourney(code);
 }
@@ -884,8 +916,8 @@ async function refreshTourneyList() {
   const { data, error } = await sb.from("tournaments").select("*").order("updated_at", { ascending: false }).limit(10);
   if (error) { document.getElementById("tourneyList").innerHTML = `<small style="color:var(--gold)">Erreur Tournois : ${error.message}</small>`; return; }
   document.getElementById("tourneyList").innerHTML = (data || []).map(r => {
-    const t = r.state, joined = t.participants?.some(p => p.userId === currentUser.id);
-    return `<div class="roster-item"><div><b>[${t.id}] ${t.name}</b><br><small style="color:var(--muted)">${t.participants.length}/${t.size} • ${t.status === "OPEN" ? "Inscriptions" : t.status === "ACTIVE" ? "En cours" : "Terminé"}</small></div><button class="chip-btn" onclick="${joined || t.status !== "OPEN" ? `openOnlineTourney('${t.id}')` : `joinOnlineTourney('${t.id}')`}">${joined ? "Ouvrir" : t.status === "OPEN" ? "S'inscrire" : "Voir"}</button></div>`;
+    const t = r.state, joined = t.participants?.some(p => p.userId === currentUser.id), fmt = t.size === 4 ? "Poule (4)" : `Élim. (${t.size})`;
+    return `<div class="roster-item"><div><b>[${t.id}] ${t.name}</b> <small style="color:var(--cyan)">${fmt}</small><br><small style="color:var(--muted)">${t.participants.length}/${t.size} inscrits • ${t.status === "OPEN" ? "Ouvert" : t.status === "ACTIVE" ? "En cours" : "Terminé"}</small></div><button class="chip-btn" onclick="${joined || t.status !== "OPEN" ? `openOnlineTourney('${t.id}')` : `joinOnlineTourney('${t.id}')`}">${joined ? "Ouvrir" : t.status === "OPEN" && t.participants.length < t.size ? "S'inscrire" : "Voir"}</button></div>`;
   }).join("") || "<small style='color:var(--muted)'>Aucun tournoi en ligne.</small>";
 }
 
@@ -905,15 +937,20 @@ function closeActiveTourney() {
   if (currentUser?.isCloud) refreshTourneyList();
 }
 
+async function addBotToTourney() {
+  if (!activeTourney || activeTourney.hostId !== currentUser.id || activeTourney.participants.length >= activeTourney.size) return;
+  const bots = [...FAMOUS].sort(() => Math.random() - 0.5), sl = activeTourney.participants.length, bot = bots[sl % bots.length];
+  activeTourney.participants.push({ slot: sl, userId: "AI_" + sl, userName: "IA", club: bot.club || "", fighter: bot, isAI: true });
+  await saveActiveTourney(); renderTourneyView();
+}
+
 async function startOnlineTourneyBracket() {
   if (!activeTourney || activeTourney.hostId !== currentUser.id) return;
-  const bots = [...FAMOUS].sort(() => Math.random() - 0.5); let bi = 0;
   const targetSize = parseInt(activeTourney.size);
-  while (activeTourney.participants.length < targetSize) {
-    const sl = activeTourney.participants.length, bot = bots[bi++ % bots.length];
-    activeTourney.participants.push({ slot: sl, userId: "AI_" + sl, userName: "IA", club: bot.club || "", fighter: bot, isAI: true });
-  }
-  activeTourney.rounds = buildBracketRounds(activeTourney.participants, targetSize).rounds;
+  if (activeTourney.participants.length < targetSize) return showToast(`Le tournoi doit être complet (${activeTourney.participants.length}/${targetSize}) !`);
+  const built = targetSize === 4 ? buildPoolRounds(activeTourney.participants) : buildBracketRounds(activeTourney.participants, targetSize);
+  activeTourney.type = built.type;
+  activeTourney.rounds = built.rounds;
   activeTourney.status = "ACTIVE";
   await saveActiveTourney(); renderTourneyView();
 }
@@ -923,12 +960,29 @@ async function saveActiveTourney() {
 }
 const getParticipant = s => activeTourney.participants.find(p => p.slot === s);
 
+function computePoolStandings(t) {
+  const map = {};
+  t.participants.forEach(p => { map[p.slot] = { slot: p.slot, p, played: 0, wins: 0, losses: 0, tourPts: 0, subWins: 0, ptsFor: 0, ptsAgainst: 0 }; });
+  t.rounds.forEach(rnd => rnd.forEach(m => {
+    if (m.winner === null) return;
+    const s0 = map[m.p0], s1 = map[m.p1]; if (!s0 || !s1) return;
+    s0.played++; s1.played++;
+    const p0p = m.p0Pts || 0, p1p = m.p1Pts || 0;
+    s0.ptsFor += p0p; s0.ptsAgainst += p1p; s1.ptsFor += p1p; s1.ptsAgainst += p0p;
+    if (m.winner === m.p0) { s0.wins++; s0.tourPts += 3; s1.losses++; if (m.isSub) s0.subWins++; }
+    else { s1.wins++; s1.tourPts += 3; s0.losses++; if (m.isSub) s1.subWins++; }
+  }));
+  return Object.values(map).sort((a, b) => (b.tourPts - a.tourPts) || (b.subWins - a.subWins) || ((b.ptsFor - b.ptsAgainst) - (a.ptsFor - a.ptsAgainst)) || (b.ptsFor - a.ptsFor));
+}
+
 async function simulateTourneyAIMatch(ri, mi) {
   const m = activeTourney.rounds[ri][mi], p0 = getParticipant(m.p0), p1 = getParticipant(m.p1);
   if (!p0 || !p1) return;
   const f0 = hydrateFighter(p0.fighter, 0), f1 = hydrateFighter(p1.fighter, 1);
   const d = (f0.beltScore + f0.exp * 1.2 + f0.stats.atk * 0.5) - (f1.beltScore + f1.exp * 1.2 + f1.stats.atk * 0.5);
-  await recordTourneyWinner(ri, mi, Math.random() < Math.min(0.92, Math.max(0.08, 1 / (1 + Math.exp(-d / 18)))) ? m.p0 : m.p1, Math.random() < 0.45 ? "Soumission (Simulé)" : "Points (Simulé)");
+  const w0 = Math.random() < Math.min(0.92, Math.max(0.08, 1 / (1 + Math.exp(-d / 18))));
+  const isSub = Math.random() < 0.45;
+  await recordTourneyWinner(ri, mi, w0 ? m.p0 : m.p1, isSub ? "Soumission (Simulé)" : "Points (Simulé)", w0 ? 4 : 0, w0 ? 0 : 4);
 }
 
 async function launchTourneyMatch(ri, mi) {
@@ -969,7 +1023,7 @@ async function launchTourneyMatch(ri, mi) {
   }
 }
 
-async function recordTourneyWinner(ri, mi, winSlot, method) {
+async function recordTourneyWinner(ri, mi, winSlot, method, p0Pts = 0, p1Pts = 0) {
   let t = activeTourney;
   if (game?.tournamentLink?.isOnline && sb) {
     const { data } = await sb.from("tournaments").select("*").eq("id", game.tournamentLink.tourneyId).single();
@@ -977,31 +1031,94 @@ async function recordTourneyWinner(ri, mi, winSlot, method) {
   }
   if (!t || !t.rounds[ri]) return;
   const m = t.rounds[ri][mi]; if (m.winner !== null) return;
-  m.winner = winSlot; m.method = method;
-  if (ri + 1 < t.rounds.length) {
-    const nm = t.rounds[ri+1][Math.floor(mi/2)];
-    if (mi % 2 === 0) nm.p0 = winSlot; else nm.p1 = winSlot;
-  } else { t.status = "FINISHED"; t.champion = winSlot; }
+  m.winner = winSlot; m.method = method; m.p0Pts = p0Pts; m.p1Pts = p1Pts; m.isSub = method.startsWith("Soumission");
+
+  if (t.type === "POOL") {
+    const allDone = t.rounds.every(rnd => rnd.every(x => x.winner !== null));
+    if (allDone) {
+      const standings = computePoolStandings(t);
+      t.podium = [standings[0].slot, standings[1].slot, standings[2].slot];
+      t.champion = standings[0].slot;
+      t.status = "FINISHED";
+    }
+  } else {
+    const semiIdx = t.rounds.length - 2, finalIdx = t.rounds.length - 1;
+    if (ri < semiIdx) {
+      const nm = t.rounds[ri + 1][Math.floor(mi / 2)];
+      if (mi % 2 === 0) nm.p0 = winSlot; else nm.p1 = winSlot;
+    } else if (ri === semiIdx) {
+      const loseSlot = m.p0 === winSlot ? m.p1 : m.p0;
+      const fin = t.rounds[finalIdx][0], brz = t.rounds[finalIdx][1];
+      if (mi === 0) { fin.p0 = winSlot; brz.p0 = loseSlot; }
+      else { fin.p1 = winSlot; brz.p1 = loseSlot; }
+    } else if (ri === finalIdx) {
+      const fin = t.rounds[finalIdx][0], brz = t.rounds[finalIdx][1];
+      if (fin.winner !== null && brz.winner !== null) {
+        const silverSlot = fin.p0 === fin.winner ? fin.p1 : fin.p0;
+        t.podium = [fin.winner, silverSlot, brz.winner];
+        t.champion = fin.winner;
+        t.status = "FINISHED";
+      }
+    }
+  }
   activeTourney = t; await saveActiveTourney();
   if (!document.getElementById("tourneyView").classList.contains("hidden")) renderTourneyView();
+}
+
+function renderPodiumHtml(podiumSlots) {
+  const [g, s, b] = podiumSlots.map(sl => getParticipant(sl));
+  const fmt = p => p ? `<div class="podium-name">${p.fighter.name}</div><div class="podium-sub">${p.userName}${p.club ? ` • ${p.club}` : ""}</div>` : "";
+  return `<div class="podium-wrap">
+    <div class="podium-step podium-2"><div class="podium-medal">🥈</div><div style="font-size:11px;font-weight:700;color:#cbd5e1">2E PLACE</div>${fmt(s)}</div>
+    <div class="podium-step podium-1"><div class="podium-medal">🥇</div><div style="font-size:12px;font-weight:800;color:var(--gold)">1RE PLACE • CHAMPION</div>${fmt(g)}</div>
+    <div class="podium-step podium-3"><div class="podium-medal">🥉</div><div style="font-size:11px;font-weight:700;color:var(--bronze)">3E PLACE</div>${fmt(b)}</div>
+  </div>`;
 }
 
 function renderTourneyView() {
   document.getElementById("tourneyHub").classList.add("hidden"); document.getElementById("tourneyView").classList.remove("hidden");
   document.getElementById("closeTourneyBtn").classList.remove("hidden");
   const v = document.getElementById("tourneyView"), t = activeTourney;
+
   if (t.status === "OPEN") {
-    v.innerHTML = `<div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:12px; border:1px solid var(--border);"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"><div><b style="font-size:20px; font-family:var(--head); color:var(--gold);">${t.name}</b> • Code : <b style="color:var(--cyan); font-size:18px;">${t.id}</b></div><span class="move-tag">${t.participants.length}/${t.size} Inscrits</span></div><div class="roster-grid" style="margin-top:12px;">${t.participants.map((p,i) => `<div class="roster-item"><div><b>#${i+1} ${p.fighter.name}</b><br><small style="color:var(--muted)">${p.userName}${p.club ? ` [${p.club}]` : ""} • ${beltFr(p.fighter.belt)}</small></div></div>`).join("")}</div>${t.hostId === currentUser.id ? `<button class="cta gold" style="margin-top:14px;" onclick="startOnlineTourneyBracket()">Démarrer le Tournoi (compléter avec l'IA)</button>` : `<p style="color:var(--muted); font-size:13px; margin-top:12px;">En attente que l'organisateur lance le tableau...</p>`}</div>`;
+    const isFull = t.participants.length >= parseInt(t.size), isHost = t.hostId === currentUser.id;
+    const fmt = parseInt(t.size) === 4 ? "Poule (4 combattants)" : `Élimination Directe (${t.size})`;
+    v.innerHTML = `<div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:12px; border:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div><b style="font-size:20px; font-family:var(--head); color:var(--gold);">${t.name}</b> • Code : <b style="color:var(--cyan); font-size:18px;">${t.id}</b></div>
+        <span class="move-tag">${t.participants.length} / ${t.size} Inscrits • ${fmt}</span>
+      </div>
+      <div class="roster-grid" style="margin-top:12px;">${t.participants.map((p,i) => `<div class="roster-item"><div><b>#${i+1} ${p.fighter.name}</b><br><small style="color:var(--muted)">${p.userName}${p.club ? ` [${p.club}]` : ""} • ${beltFr(p.fighter.belt)}</small></div></div>`).join("")}</div>
+      ${isHost ? `
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="cta gold" style="flex:1;" ${isFull ? "" : "disabled"} onclick="startOnlineTourneyBracket()">${isFull ? "🚀 Tournoi Complet — Lancer le Tournoi !" : `⏳ En attente d'amis (${t.participants.length}/${t.size})`}</button>
+          ${!isFull ? `<button class="chip-btn" onclick="addBotToTourney()">+ Ajouter 1 Bot IA</button>` : ""}
+        </div>
+      ` : `<p style="color:var(--muted); font-size:13px; margin-top:12px;">${isFull ? "Tournoi complet ! En attente du lancement par l'organisateur..." : `En attente d'autres inscriptions (${t.participants.length}/${t.size})...`}</p>`}
+    </div>`;
     return;
   }
+
   let html = "";
-  if (t.champion !== null) {
-    const ch = getParticipant(t.champion);
-    html += `<div class="champ-banner">🏆 CHAMPION : ${ch.fighter.name.toUpperCase()} (${ch.userName}${ch.club ? ` • ${ch.club}` : ""}) !</div>`;
+  if (t.podium && t.podium.length === 3) html += renderPodiumHtml(t.podium);
+
+  html += `<div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; color:var(--muted);"><span><b>${t.name}</b> (${t.type === "POOL" ? "Mode Poule" : "Élimination Directe"} • ${t.ruleset === "IBJJF_GI" ? "Gi" : "No-Gi"})</span><span>Code : <b>${t.id}</b></span></div>`;
+
+  if (t.type === "POOL") {
+    const standings = computePoolStandings(t);
+    html += `<div class="table-wrap" style="margin-bottom:14px;"><table>
+      <thead><tr><th>#</th><th>Combattant</th><th>J</th><th>V - D</th><th>Pts Poule</th><th>Soum.</th></tr></thead>
+      <tbody>${standings.map((s, idx) => `<tr class="${s.p.userId === currentUser.id ? 'me-row' : ''}">
+        <td><b>${idx === 0 && t.status === "FINISHED" ? "🥇" : idx === 1 && t.status === "FINISHED" ? "🥈" : idx === 2 && t.status === "FINISHED" ? "🥉" : "#" + (idx + 1)}</b></td>
+        <td><b>${s.p.fighter.name}</b> <small style="color:var(--muted)">(${s.p.userName}${s.p.club ? ` • ${s.p.club}` : ""})</small></td>
+        <td>${s.played}</td><td>${s.wins} - ${s.losses}</td><td><b style="color:var(--gold)">${s.tourPts}</b></td><td>${s.subWins}</td>
+      </tr>`).join("")}</tbody></table></div>`;
   }
-  html += `<div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; color:var(--muted);"><span><b>${t.name}</b> (${t.ruleset === "IBJJF_GI" ? "Gi" : "No-Gi"})</span><span>Code : <b>${t.id}</b></span></div><div class="bracket-wrap">`;
+
+  html += `<div class="bracket-wrap">`;
   t.rounds.forEach((rnd, ri) => {
-    html += `<div class="bracket-col"><div class="bracket-col-title">${ri === t.rounds.length - 1 ? "Finale" : ri === t.rounds.length - 2 ? "Demi-Finales" : "Tour " + (ri + 1)}</div>`;
+    const rTitle = t.type === "POOL" ? `Journée ${ri + 1}` : (ri === t.rounds.length - 1 ? "Finales & Médailles" : ri === t.rounds.length - 2 ? "Demi-Finales" : ri === t.rounds.length - 3 ? "Quarts de Finale" : "Huitièmes");
+    html += `<div class="bracket-col"><div class="bracket-col-title">${rTitle}</div>`;
     rnd.forEach((m, mi) => {
       const p0 = m.p0 !== null ? getParticipant(m.p0) : null, p1 = m.p1 !== null ? getParticipant(m.p1) : null;
       const mine = (p0 && p0.userId === currentUser.id) || (p1 && p1.userId === currentUser.id);
@@ -1011,13 +1128,20 @@ function renderTourneyView() {
         else if (mine) act = `<button class="chip-btn" style="background:var(--cyan); color:#000;" onclick="launchTourneyMatch(${ri},${mi})">${m.matchCode ? "⚔️ Rejoindre" : "⚔️ Combattre !"}</button>`;
         else act = `<small style="color:var(--muted); text-align:center;">Match en cours</small>`;
       }
-      html += `<div class="b-match ${mine ? 'mine' : ''}"><div class="b-slot ${m.winner !== null && m.winner === m.p0 ? 'win' : ''}"><span>${p0 ? `${p0.fighter.name} (${beltFr(p0.fighter.belt)[0]})` : "À déterminer"}</span><span>${m.winner === m.p0 ? "🏆" : ""}</span></div><div class="b-slot ${m.winner !== null && m.winner === m.p1 ? 'win' : ''}"><span>${p1 ? `${p1.fighter.name} (${beltFr(p1.fighter.belt)[0]})` : "À déterminer"}</span><span>${m.winner === m.p1 ? "🏆" : ""}</span></div>${m.method ? `<small style="color:var(--lime); font-size:10px;">${m.method}</small>` : act}</div>`;
+      const matchTag = m.isFinal ? `<small style="color:var(--gold);font-weight:700;">🥇 GRANDE FINALE</small>` : m.isBronze ? `<small style="color:var(--bronze);font-weight:700;">🥉 PETITE FINALE (3E PLACE)</small>` : "";
+      html += `<div class="b-match ${mine ? 'mine' : ''} ${m.isBronze ? 'bronze' : ''}">
+        ${matchTag}
+        <div class="b-slot ${m.winner !== null && m.winner === m.p0 ? 'win' : ''}"><span>${p0 ? `${p0.fighter.name} (${beltFr(p0.fighter.belt)[0]})` : "À déterminer"}</span><span>${m.winner === m.p0 ? (m.isFinal ? "🥇" : m.isBronze ? "🥉" : "🏆") : ""}</span></div>
+        <div class="b-slot ${m.winner !== null && m.winner === m.p1 ? 'win' : ''}"><span>${p1 ? `${p1.fighter.name} (${beltFr(p1.fighter.belt)[0]})` : "À déterminer"}</span><span>${m.winner === m.p1 ? (m.isFinal ? "🥇" : m.isBronze ? "🥉" : "🏆") : ""}</span></div>
+        ${m.method ? `<small style="color:var(--lime); font-size:10px;">${m.method}</small>` : act}
+      </div>`;
     });
     html += `</div>`;
   });
   v.innerHTML = html + `</div>`;
 }
 
+// ==================== STATS & HISTORIQUE ====================
 function extractWinMeta(m) {
   if (m.startsWith("Soumission (")) return { winType:"SUB", subName: m.replace(/^Soumission \(/, "").replace(/\)$/, "").replace(/ \(épuisé !\)$/, "") };
   if (m.startsWith("Points")) return { winType:"PTS", subName:null };
@@ -1095,6 +1219,7 @@ async function refreshStatsView() {
   }).join("") || "<small style='color:var(--muted)'>Aucun combat récent.</small>";
 }
 
+// ==================== MOTEUR COMBAT UNIFIÉ (1 COUP PAR TOUR : IA, LOCAL & AMIS EN LIGNE) ====================
 let game = null, animTick = 0, shakeTimer = 0, paintSplashes = [], callouts = [];
 const clamp = (v, min, max) => Math.max(min, Math.min(max, Math.round(v)));
 
@@ -1125,7 +1250,21 @@ function exitMatch() {
 
 function getAttackChoices() {
   const f = game.fighters[game.attacker], isTop = game.topPlayer === game.attacker, pos = game.position, isGi = game.ruleset === "IBJJF_GI";
-  if (game.subThreat) return [{id:"SUB_FINISH",cat:"SUB",catLbl:"SOUMISSION",label:`Serrer : ${game.subThreat.name}`,desc:"Tenter le tapout !",cost:18,stat:"atk",tags:["SUBHUNTER"]},{id:"SUB_SWITCH",cat:"ATK",catLbl:"TRANSITION",label:"Enchaîner 2e attaque",desc:"Clé de bras / Dos",cost:16,stat:"pass",tags:["SPEED"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Maintenir & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"res",tags:[]}];
+  if (game.subThreat && game.subThreat.attacker !== game.attacker) {
+    return [
+      { id:"SUB_ESC_TECH", cat:"SUB_ESC", catLbl:"ÉVASION", label:`Défense Technique (${game.subThreat.name})`, desc:"Posture, cadres & sortie propre", cost:15, stat:"def", tags:["GUARD"] },
+      { id:"SUB_ESC_HITCH", cat:"SUB_ESC", catLbl:"ÉVASION", label:"Hitchhiker / Stack", desc:"Pression ou rotation pour sortir", cost:17, stat:"pass", tags:["SPEED"] },
+      { id:"SUB_ESC_REV", cat:"SUB_ESC", catLbl:"SCRAMBLE", label:"Pontage Explosif & Renversement", desc:"Cher en End. mais peut renverser (+2 pts) !", cost:25, stat:"str", tags:["WRESTLER"] },
+      { id:"SUB_ESC_SURV", cat:"SUB_ESC", catLbl:"SURVIE", label:"Protéger & Souffler (+12 End.)", desc:"Tenir la garde (risque 1 Avantage)", cost:-12, stat:"res", tags:[] }
+    ];
+  }
+  if (game.subThreat && game.subThreat.attacker === game.attacker) {
+    return [
+      { id:"SUB_FINISH", cat:"SUB", catLbl:"SOUMISSION", label:`Serrer : ${game.subThreat.name}`, desc:"Tenter le tapout !", cost:18, stat:"atk", tags:["SUBHUNTER"] },
+      { id:"SUB_SWITCH", cat:"ATK", catLbl:"TRANSITION", label:"Enchaîner 2e attaque", desc:"Clé de bras / Dos", cost:16, stat:"pass", tags:["SPEED"] },
+      { id:"POSTURE_REC", cat:"SETUP", catLbl:"SOUFFLE", label:"Maintenir & Souffler (+20 End.)", desc:"Récupérer", cost:-20, stat:"res", tags:[] }
+    ];
+  }
   if (pos === "STANDING") return [{id:"BLAST_DOUBLE",cat:"TAKE",catLbl:"PROJECTION",label:"Double Leg Explosif",desc:"2 pts (4 ADCC net)",cost:18,stat:"str",tags:["WRESTLER"]},{id:"SINGLE_LEG",cat:"TAKE",catLbl:"PROJECTION",label:"Single Leg",desc:"Amenée au sol",cost:15,stat:"str",tags:["WRESTLER"]},{id:"UCHI_MATA",cat:"TAKE",catLbl:"JUDO",label:"Uchi Mata (Judo)",desc:"Vers 100kg !",cost:20,stat:"pass",tags:["WRESTLER","SPEED"]},{id:"SNAP_DOWN",cat:"ATK",catLbl:"LUTTE",label:"Snap Down -> Headlock",desc:"Setup étranglement",cost:14,stat:"press",tags:["WRESTLER","SUBHUNTER"]},{id:"COLLAR_DRAG",cat:"TAKE",catLbl:"DÉSÉQUILIBRE",label:isGi?"Collar Drag":"Arm Drag",desc:"Vers le dos",cost:15,stat:"pass",tags:["SPEED","GUARD"]},{id:"IMANARI",cat:"LEG",catLbl:"JAMBES",label:"Imanari Roll",desc:"Entrée clé de jambe",cost:22,stat:"leg",tags:["LEGLOCK"]},{id:"FLYING_ARM",cat:"SUB",catLbl:"SOUMISSION",label:"Clé de Bras Volante",desc:"Aérien risqué !",cost:24,stat:"atk",illegalGi:isGi&&f.belt==="White",tags:["SUBHUNTER"]},{id:"PULL_GUARD",cat:"SETUP",catLbl:"GARDE",label:"Tirer la Garde",desc:(!isGi&&game.round>game.maxRounds/2)?"-1 pt ADCC":"Garde Fermée",cost:7,stat:"guard",tags:["GUARD"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Gérer Distance (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}];
   if (pos === "CLOSED_GUARD" || pos === "OPEN_GUARD") return isTop ? [{id:"BODY_LOCK",cat:"PASS",catLbl:"PASSAGE",label:"Passage Body Lock",desc:"3 pts Passage",cost:18,stat:"press",tags:["PRESSURE"]},{id:"TOREANDO",cat:"PASS",catLbl:"PASSAGE",label:"Passage Toreando",desc:"3 pts Vitesse",cost:16,stat:"pass",tags:["SPEED"]},{id:"KNEE_CUT",cat:"PASS",catLbl:"PASSAGE",label:"Passage Knee Cut",desc:"3 pts tranchant",cost:16,stat:"press",tags:["PRESSURE","SPEED"]},{id:"OVER_UNDER",cat:"PASS",catLbl:"PASSAGE",label:"Passage Over-Under",desc:"Pression lourde",cost:19,stat:"press",tags:["PRESSURE"]},{id:"DROP_LEG",cat:"LEG",catLbl:"JAMBES",label:"Descendre en Clé de Jambe",desc:"Ashi Garami",cost:19,stat:"leg",tags:["LEGLOCK"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Posture & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"def",tags:[]}] : [{id:"SCISSOR_SWEEP",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Ciseaux / Hip Bump",desc:"2 pts Balayage",cost:15,stat:"guard",tags:["GUARD"]},{id:"FLOWER_SWEEP",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Pendule / Fleur",desc:"Vers la Montée !",cost:18,stat:"guard",tags:["GUARD"]},{id:"BERIMBOLO",cat:"PASS",catLbl:"INVERSION",label:"Berimbolo !",desc:"Inversion vers le Dos",cost:23,stat:"pass",tags:["SPEED","GUARD"]},{id:"TRIANGLE",cat:"SUB",catLbl:"SOUMISSION",label:"Étranglement Triangle",desc:"Verrouiller Triangle",cost:19,stat:"atk",tags:["SUBHUNTER","GUARD"]},{id:"OMOPLATA",cat:"SUB",catLbl:"SOUMISSION",label:"Omoplata",desc:"Clé d'épaule / Sweep",cost:18,stat:"guard",tags:["GUARD","SUBHUNTER"]},{id:"KIMURA_GUARD",cat:"SUB",catLbl:"SOUMISSION",label:"Kimura depuis Garde",desc:"Balayage + soumission",cost:17,stat:"str",tags:["SUBHUNTER"]},{id:"LEG_ENTRY",cat:"LEG",catLbl:"JAMBES",label:"Entrée K-Guard / Ashi",desc:"Attaquer jambes",cost:18,stat:"leg",tags:["LEGLOCK"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Fermer Garde & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"res",tags:[]}];
   if (pos === "HALF_GUARD") return isTop ? [{id:"CROSSFACE",cat:"PASS",catLbl:"PASSAGE",label:"Crossface Pression",desc:"3 pts vers 100kg",cost:18,stat:"press",tags:["PRESSURE"]},{id:"FLOAT_PASS",cat:"PASS",catLbl:"PASSAGE",label:"Passage Tripod / Float",desc:"3 pts agile",cost:17,stat:"pass",tags:["SPEED"]},{id:"KIMURA_TOP",cat:"SUB",catLbl:"SOUMISSION",label:"Piège Kimura (Top)",desc:"Kimura / Dos",cost:19,stat:"atk",tags:["SUBHUNTER"]},{id:"DARCE_TOP",cat:"SUB",catLbl:"SOUMISSION",label:"Darce Choke (Top)",desc:"Étranglement",cost:20,stat:"atk",tags:["SUBHUNTER"]},{id:"BACKSTEP_LEG",cat:"LEG",catLbl:"JAMBES",label:"Backstep Saddle",desc:"Clé de jambe",cost:18,stat:"leg",tags:["LEGLOCK"]},{id:"POSTURE_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Pression & Souffler (+20 End.)",desc:"Récupérer",cost:-20,stat:"press",tags:[]}] : [{id:"COYOTE",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage Coyote",desc:"2 pts lutte",cost:17,stat:"guard",tags:["GUARD","WRESTLER"]},{id:"DEEP_HALF",cat:"SWEEP",catLbl:"BALAYAGE",label:"Deep Half Waiter Sweep",desc:"Renversement",cost:18,stat:"guard",tags:["GUARD"]},{id:"JOHN_WAYNE",cat:"SWEEP",catLbl:"BALAYAGE",label:"Balayage John Wayne",desc:"Levier genou",cost:14,stat:"guard",tags:["GUARD"]},{id:"DARCE_BOT",cat:"SUB",catLbl:"SOUMISSION",label:"Guillotine / Darce",desc:"Contre-étranglement",cost:21,stat:"atk",tags:["SUBHUNTER"]},{id:"CALF_SLICER",cat:"LEG",catLbl:"JAMBES",label:"Truck -> Calf Slicer",desc:"Compression mollet",cost:22,stat:"leg",illegalGi:isGi&&!["Brown","Black","Coral","Red"].includes(f.belt),tags:["LEGLOCK"]},{id:"FRAME_REC",cat:"SETUP",catLbl:"SOUFFLE",label:"Knee Shield & Souffler (+22 End.)",desc:"Récupérer",cost:-22,stat:"def",tags:[]}];
@@ -1137,6 +1276,7 @@ function getAttackChoices() {
 function getDefenseResponses(atk) {
   if (atk.cost < 0) return [{id:"R_PRESS",label:"Mettre la Pression",desc:"Empêcher sa pause",stat:"press",synergyCats:["SETUP"],bonus:0.15,cost:10},{id:"R_TIMING",label:"Attaque Éclair",desc:"Sur le reset",stat:"pass",synergyCats:["SETUP"],bonus:0.10,cost:18},{id:"R_MATCH",label:"Souffler Aussi (+16 End.)",desc:"Récupérer",stat:"res",synergyCats:[],bonus:0.05,cost:-16}];
   const rec = {id:"R_BREATHE",label:"Défense Éco & Souffle (+15 End.)",desc:"Reprendre son souffle",stat:"res",synergyCats:[],bonus:0.04,cost:-15};
+  if (atk.cat === "SUB_ESC") return [{id:"R_SQUEEZE",label:"Serrer la Soumission",desc:"Finir le verrouillage",stat:"atk",synergyCats:["SUB_ESC"],bonus:0.12,cost:14},{id:"R_TRANS_POS",label:"Contrôler le Haut",desc:"Suivre sa sortie",stat:"press",synergyCats:["SUB_ESC"],bonus:0.10,cost:12}];
   if (atk.cat === "TAKE") return [{id:"R_SPRAWL",label:"Sprawl & Headlock",desc:"Contre Lutte !",stat:"def",synergyIds:["BLAST_DOUBLE","SINGLE_LEG"],bonus:0.18,cost:14},{id:"R_WHIZZER",label:"Whizzer & Hanches",desc:"Contre Judo/Drag",stat:"str",synergyIds:["UCHI_MATA","COLLAR_DRAG"],bonus:0.18,cost:14},{id:"R_GUILLOTINE",label:"Sauter Guillotine !",desc:"Contre risqué",stat:"atk",synergyIds:["BLAST_DOUBLE","SINGLE_LEG"],bonus:0.08,cost:20,counterSub:"Guillotine"},{id:"R_PULL",label:"Tirer la Garde",desc:"Repli Garde Fermée",stat:"guard",synergyCats:["TAKE"],bonus:0.10,cost:8},rec];
   if (atk.cat === "PASS") return [{id:"R_FRAME",label:"Knee Shield & Cadres",desc:"Contre Pression !",stat:"def",synergyIds:["BODY_LOCK","KNEE_CUT","OVER_UNDER","CROSSFACE"],bonus:0.18,cost:13},{id:"R_LASSO",label:"Lasso / Spider",desc:"Contre Vitesse !",stat:"guard",synergyIds:["TOREANDO","FLOAT_PASS","BERIMBOLO","CRAB_RIDE"],bonus:0.18,cost:14},{id:"R_SWEEP_CNT",label:"Contre-Balayage !",desc:"Inverser",stat:"guard",synergyCats:["PASS"],bonus:0.07,cost:19,counterSweep:true},{id:"R_BUGGY_TRP",label:"Piège Buggy Choke !",desc:"Contre risqué",stat:"atk",synergyCats:["PASS"],bonus:0.02,cost:22,counterSub:"Étranglement en Contre"},rec];
   if (atk.cat === "SWEEP") return [{id:"R_BASE",label:"Base Large & Écraser",desc:"Bloquer par poids",stat:"press",synergyCats:["SWEEP"],bonus:0.16,cost:13},{id:"R_BACKSTEP",label:"Contre Backstep",desc:"Stoppe Bolo/Deep Half",stat:"pass",synergyIds:["BERIMBOLO","DEEP_HALF","FLOWER_SWEEP"],bonus:0.18,cost:15},{id:"R_LEG_CNT",label:"Contre Clé de Jambe !",desc:"Attaquer jambes",stat:"leg",synergyCats:["SWEEP"],bonus:0.05,cost:20,counterLeg:true},rec];
@@ -1159,15 +1299,16 @@ function chooseAIAttack() {
   }).sort((a,b) => b.s - a.s)[0].x;
 }
 
-function chooseAIDefense(atk) {
-  const ai = game.fighters[1 - game.attacker], r = getDefenseResponses(atk);
-  if (ai.stamina <= 0) return r.find(x => x.cost < 0) || r[0];
-  if (game.aiLevel === "SPAZ") return r[Math.floor(Math.random() * r.length)];
+// Défense automatique intelligente pour le défenseur (en mode IA ET entre Amis !)
+function chooseAutoDefense(atk, defFighter, isSmartAI) {
+  const r = getDefenseResponses(atk);
+  if (defFighter.stamina <= 0) return r.find(x => x.cost < 0) || r[0];
+  if (isSmartAI && game.aiLevel === "SPAZ") return r[Math.floor(Math.random() * r.length)];
   return r.map(x => {
     const syn = (x.synergyIds?.includes(atk.id) || x.synergyCats?.includes(atk.cat)) ? x.bonus * 100 : 0;
-    let s = ai.stats[x.stat] + (game.aiLevel === "CHAMP" ? syn * 1.3 : syn * 0.8);
-    if (ai.stamina < 25 && x.cost > 15) s -= 30;
-    return { x, s: s + (Math.random() - 0.5) * (game.aiLevel === "CHAMP" ? 6 : 20) };
+    let s = defFighter.stats[x.stat] + (isSmartAI && game.aiLevel === "CHAMP" ? syn * 1.25 : syn * 0.85);
+    if (defFighter.stamina < 25 && x.cost > 15) s -= 28;
+    return { x, s: s + (Math.random() - 0.5) * 16 };
   }).sort((a,b) => b.s - a.s)[0].x;
 }
 
@@ -1186,33 +1327,60 @@ function awardPts(i, pts, r) {
   game.fighters[i].points += pts; return `+${pts} pts pour ${game.fighters[i].name} (${r})`;
 }
 
-async function submitAttack(m) {
-  if (game.over) return;
-  const att = game.fighters[game.attacker]; att.stamina = clamp(att.stamina - m.cost, 0, 100);
-  if (m.illegalGi) {
-    playSfx("sub"); shakeTimer = 14; const d = game.fighters[1 - game.attacker];
-    game.lastClash = `Faute IBJJF : ${att.name} a tenté "${m.label}" -> DQ !`; addLog(game.lastClash); triggerSplash("DQ ! ILLÉGAL", "#ff2e63", 480, 220);
-    await endMatch(d.idx, `Disqualification (${m.label})`); return;
-  }
-  if (m.id === "PULL_GUARD") {
-    playSfx("impact"); game.position = "CLOSED_GUARD"; game.topPlayer = 1 - game.attacker;
-    let n = `${att.name} tire la Garde Fermée.`;
-    if (game.ruleset === "ADCC_NOGI" && game.round > game.maxRounds / 2) { att.points -= 1; n += " (-1 pt ADCC)"; }
-    game.lastClash = n; addLog(n); triggerSplash("TIRAGE GARDE", "#00d2ff", 480, 230); await finishRoundExchange(); return;
-  }
-  game.pendingMove = m; game.phase = "DEFEND"; playSfx("select"); await syncOnlineIfActive(); renderBattleUI();
-  const di = 1 - game.attacker;
-  if (game.mode === "AI" && di === 1) setTimeout(() => { if (game && !game.over && game.phase === "DEFEND") submitDefense(chooseAIDefense(m)); }, 700);
-  else if (game.mode === "PVP") showToast(`${game.fighters[di].name} : Réponds à "${m.label}" !`);
+async function runAITurn() {
+  if (!game || game.over || game.mode !== "AI" || game.attacker !== 1) return;
+  await submitAttack(chooseAIAttack());
 }
 
-async function submitDefense(resp) {
-  if (game.over || !game.pendingMove) return;
-  const att = game.fighters[game.attacker], def = game.fighters[1 - game.attacker], atk = game.pendingMove;
+// MODÈLE UNIFIÉ : 1 coup par joueur (IA, Local & Amis en Ligne !)
+async function submitAttack(m) {
+  if (game.over) return;
+  const att = game.fighters[game.attacker], def = game.fighters[1 - game.attacker];
+  att.stamina = clamp(att.stamina - m.cost, 0, 100);
+
+  if (m.illegalGi) {
+    playSfx("sub"); shakeTimer = 14;
+    game.lastClash = `Faute IBJJF : ${att.name} a tenté "${m.label}" -> Disqualification !`;
+    addLog(game.lastClash); triggerSplash("DQ ! ILLÉGAL", "#ff2e63", 480, 220);
+    await endMatch(def.idx, `Disqualification (${m.label})`); return;
+  }
+  if (m.id === "PULL_GUARD") {
+    playSfx("impact"); game.position = "CLOSED_GUARD"; game.topPlayer = def.idx;
+    let n = `${att.name} tire la Garde Fermée.`;
+    if (game.ruleset === "ADCC_NOGI" && game.round > game.maxRounds / 2) { att.points -= 1; n += " (-1 pt ADCC)"; }
+    game.lastClash = n; addLog(n); triggerSplash("TIRAGE GARDE", "#00d2ff", 480, 230);
+    await finishRoundExchange(); return;
+  }
+
+  const isSmartAI = (game.mode === "AI" && def.idx === 1);
+  const autoResp = chooseAutoDefense(m, def, isSmartAI);
+  await resolveExchange(m, autoResp);
+}
+
+async function resolveExchange(atk, resp) {
+  const att = game.fighters[game.attacker], def = game.fighters[1 - game.attacker];
   def.stamina = clamp(def.stamina - resp.cost, 0, 100);
   const { pAtt, defSynergy } = computeClashProb(att, def, atk, resp), roll = Math.random(), attWins = roll < pAtt;
   const pA = Math.round(pAtt * 100), pD = 100 - pA, rn = defSynergy > 0 ? ` (Contre -${Math.round(defSynergy * 100)}%)` : "", gb = def.stamina <= 5 ? 0.85 : 0.45;
   let sum = "";
+
+  if (atk.cat === "SUB_ESC") {
+    const subLabel = game.subThreat ? game.subThreat.name : "Soumission";
+    if (attWins) {
+      playSfx("score"); shakeTimer = 10; game.subThreat = null;
+      triggerSplash("ÉVASION !", "#10b981", att.idx === 0 ? 380 : 580, 210);
+      if (atk.id === "SUB_ESC_REV") { game.position = "HALF_GUARD"; game.topPlayer = att.idx; sum = `${att.name} explose et renverse ${subLabel} (${pA}% vs ${pD}%) — ${awardPts(att.idx, 2, "Renversement")} !`; }
+      else { game.position = "HALF_GUARD"; sum = `${att.name} s'échappe de ${subLabel} (${pA}% vs ${pD}%) !`; }
+    } else if (atk.id === "SUB_ESC_SURV" && roll < pAtt + 0.30 && att.stamina > 5) {
+      playSfx("impact"); game.subThreat = null; if (game.ruleset === "IBJJF_GI") def.advantages++;
+      sum = `${att.name} survit à ${subLabel}${game.ruleset === "IBJJF_GI" ? " (+1 Avantage pour " + def.name + ")" : ""} !`;
+    } else {
+      playSfx("sub"); shakeTimer = 18; sum = `${att.name} ne peut plus sortir de ${subLabel} -> ABANDON !`;
+      game.lastClash = sum; addLog(sum); await endMatch(def.idx, `Soumission (${subLabel})`); return;
+    }
+    game.lastClash = sum; addLog(sum); await finishRoundExchange(); return;
+  }
+
   if (attWins) {
     playSfx("score"); shakeTimer = 10; const up = pAtt <= 0.18 ? " EXPLOIT !" : "";
     triggerSplash(up ? "EXPLOIT !" : atk.label.toUpperCase(), up ? "#f5b700" : "#00d2ff", att.idx === 0 ? 380 : 580, 210);
@@ -1222,7 +1390,7 @@ async function submitDefense(resp) {
       sum = `${att.name} l'emporte (${pA}% vs ${pD}%${rn})${up} : ${sd}${ft} -> ABANDON !`;
       game.lastClash = sum; addLog(sum); await endMatch(att.idx, `Soumission (${sd}${ft})`); return;
     } else if (atk.cat === "SUB" || atk.id === "SNAP_DOWN") {
-      playSfx("sub"); game.subThreat = { attacker: att.idx, name: atk.label }; sum = `${att.name} verrouille "${atk.label}" (${pA}% vs ${pD}%${rn}) !${up}`;
+      playSfx("sub"); game.subThreat = { attacker: att.idx, name: atk.label }; sum = `${att.name} verrouille "${atk.label}" malgré "${resp.label}" (${pA}% vs ${pD}%${rn}) !${up}`;
     } else if (atk.cat === "TAKE") {
       const cl = roll < pAtt * 0.35; game.position = cl ? "SIDE_CONTROL" : "HALF_GUARD"; game.topPlayer = att.idx;
       sum = `${att.name} réussit ${atk.label} (${pA}% vs ${pD}%)${up} — ${awardPts(att.idx, (!game.ruleset.includes("IBJJF") && cl) ? 4 : 2, "Projection")}.`;
@@ -1247,11 +1415,11 @@ async function submitDefense(resp) {
     playSfx("impact"); shakeTimer = 10; const ud = pD <= 18 ? " DÉFENSE MIRACLE !" : "";
     triggerSplash(resp.counterSub ? "CONTRE SOUMISSION !" : "CONTRÉ !", "#ff2e63", def.idx === 0 ? 380 : 580, 210);
     game.subThreat = null;
-    if (resp.counterSub) { game.subThreat = { attacker: def.idx, name: resp.counterSub }; sum = `${def.name} contre et verrouille ${resp.counterSub} (${pD}% vs ${pA}%${rn}) !${ud}`; }
-    else if (resp.counterSweep) { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; sum = `${def.name} contre (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx, 2, "Contre-Renversement")} !${ud}`; }
+    if (resp.counterSub) { game.subThreat = { attacker: def.idx, name: resp.counterSub }; sum = `${def.name} contre "${atk.label}" et verrouille ${resp.counterSub} (${pD}% vs ${pA}%${rn}) !${ud}`; }
+    else if (resp.counterSweep) { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; sum = `${def.name} contre "${atk.label}" (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx, 2, "Contre-Renversement")} !${ud}`; }
     else if (resp.counterLeg) { game.position = "LEG_ENTANGLEMENT"; sum = `${def.name} contre vers les Clés de Jambes (${pD}% vs ${pA}%${rn}) !${ud}`; }
     else if (resp.id === "R_PULL") { game.position = "CLOSED_GUARD"; game.topPlayer = att.idx; sum = `${def.name} tire la Garde Fermée.`; }
-    else if (atk.cat === "LEG" || atk.id === "FLYING_ARM") { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; sum = `${def.name} bloque (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx, 3, "Passage en Contre")} !`; }
+    else if (atk.cat === "LEG" || atk.id === "FLYING_ARM") { game.position = "SIDE_CONTROL"; game.topPlayer = def.idx; sum = `${def.name} bloque "${atk.label}" (${pD}% vs ${pA}%${rn}) — ${awardPts(def.idx, 3, "Passage en Contre")} !`; }
     else { if (game.ruleset === "IBJJF_GI" && atk.cat === "SUB" && Math.random() < 0.35) att.advantages++; sum = `${def.name} gagne l'échange ! "${resp.label}" bloque "${atk.label}" (${pD}% vs ${pA}%${rn}).${ud}`; }
   }
   game.lastClash = sum; addLog(sum); await finishRoundExchange();
@@ -1266,8 +1434,9 @@ async function finishRoundExchange() {
     return endMatch(Math.random() < 0.5 ? 0 : 1, "Décision de l'Arbitre");
   }
   if (game.attacker === 1) { game.round++; game.fighters.forEach(f => f.stamina = clamp(f.stamina + 4, 0, 100)); }
-  game.attacker = 1 - game.attacker; await syncOnlineIfActive(); renderBattleUI();
-  if (game.mode === "AI" && game.attacker === 1 && !game.over) setTimeout(() => { if (game && !game.over && game.phase === "ATTACK") submitAttack(chooseAIAttack()); }, 750);
+  game.attacker = 1 - game.attacker;
+  await syncOnlineIfActive(); renderBattleUI();
+  if (game.mode === "AI" && game.attacker === 1 && !game.over) setTimeout(() => runAITurn(), 800);
   else if (game.mode === "PVP" && !game.over) showToast(`Au tour de ${game.fighters[game.attacker].name} !`);
 }
 
@@ -1278,15 +1447,15 @@ async function endMatch(wi, method) {
   await syncOnlineIfActive();
   if (game.tournamentLink) {
     const tl = game.tournamentLink;
-    await recordTourneyWinner(tl.rIdx, tl.mIdx, tl.humanSlot !== undefined ? (wi === 0 ? tl.humanSlot : tl.aiSlot) : (wi === 0 ? tl.p0Slot : tl.p1Slot), method);
+    const winSlot = tl.humanSlot !== undefined ? (wi === 0 ? tl.humanSlot : tl.aiSlot) : (wi === 0 ? tl.p0Slot : tl.p1Slot);
+    await recordTourneyWinner(tl.rIdx, tl.mIdx, winSlot, method, game.fighters[0].points, game.fighters[1].points);
   }
   renderBattleUI();
 }
 
 async function syncOnlineIfActive() {
   if (!sb || !activeOnlineMatchId || game._spectate) return;
-  const ai = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker);
-  await sb.from("matches").update({ active_user_id: ai === 0 ? game._hostId : game._guestId, state: game, updated_at: new Date().toISOString() }).eq("id", activeOnlineMatchId);
+  await sb.from("matches").update({ active_user_id: game.attacker === 0 ? game._hostId : game._guestId, state: game, updated_at: new Date().toISOString() }).eq("id", activeOnlineMatchId);
 }
 function addLog(t) { if (game) { game.logs.unshift(t); game.logs = game.logs.slice(0, 25); } renderLogs(); }
 function renderLogs() { document.getElementById("battleLog").innerHTML = (game?.logs || []).map(l => `<div class="log-item">${l}</div>`).join(""); }
@@ -1317,35 +1486,23 @@ function renderBattleUI() {
     eb.textContent = "Quitter le mode Spectateur"; eb.classList.remove("hidden"); return;
   }
   eb.classList.add("hidden");
-  const ai = game.phase === "ATTACK" ? game.attacker : (1 - game.attacker), af = game.fighters[ai];
-  const myTurn = game.mode !== "ONLINE" || (currentUser?.id === (ai === 0 ? game._hostId : game._guestId));
 
-  if (game.phase === "ATTACK") {
-    bn.className = "phase-banner";
-    tt.textContent = (game.mode === "AI" && ai === 1) ? `L'IA (${af.name}) réfléchit...` : !myTurn ? `En attente de ${af.name}...` : `${af.name} — Choisis une Technique`;
-    sbEl.textContent = af.stamina <= 0 ? "⚠️ Épuisé (0% End.) — Reprends ton souffle !" : game.subThreat ? `Verrouillé : ${game.subThreat.name}` : `Position : ${POS_LABELS[game.position] || game.position}`;
-    bg.textContent = "ATTAQUE";
-    if ((game.mode === "AI" && ai === 1) || !myTurn) return;
-    getAttackChoices().forEach(m => {
-      const b = document.createElement("button"), ir = m.cost < 0, pm = m.tags?.includes(af.pref), df = m.cost > 0 && af.stamina <= 0;
-      b.className = `move-card ${ir ? "rec" : m.cat === "SUB" ? "sub" : m.cat === "SETUP" ? "def" : ""} ${m.illegalGi ? "illegal" : ""}`;
-      b.innerHTML = `<span class="move-tag">${m.catLbl || m.cat}${pm ? " • +8%" : ""}</span><strong>${m.label}</strong><small>${m.illegalGi ? "ILLÉGAL EN GI (DQ)" : df ? "Épuisé — Souffle d'abord" : m.desc}</small><small style="color:var(--cyan)">${m.cost > 0 ? "Coût : " + m.cost + " End." : "Récup +" + (-m.cost) + " End."}</small>`;
-      b.disabled = df; b.onclick = () => submitAttack(m); dk.appendChild(b);
-    });
-  } else {
-    const attF = game.fighters[game.attacker], atk = game.pendingMove;
-    bn.className = "phase-banner defense";
-    tt.textContent = (game.mode === "AI" && ai === 1) ? `${af.name} réagit...` : !myTurn ? `Attente réponse ${af.name}...` : `${af.name} — Contrer ou Défendre !`;
-    sbEl.textContent = `${attF.name} tente : ${atk.label} !` + (af.stamina <= 0 ? " ⚠️ Épuisé — option Souffle !" : "");
-    bg.textContent = "RÉPONSE";
-    if ((game.mode === "AI" && ai === 1) || !myTurn) return;
-    getDefenseResponses(atk).forEach(r => {
-      const b = document.createElement("button"), ir = r.cost < 0, hs = r.synergyIds?.includes(atk.id) || r.synergyCats?.includes(atk.cat), df = r.cost > 0 && af.stamina <= 0;
-      b.className = `move-card ${ir ? "rec" : r.counterSub ? "sub" : hs ? "counter" : "def"}`;
-      b.innerHTML = `<span class="move-tag">${ir ? "RÉCUPÉRATION" : r.counterSub ? "CONTRE SOUM." : hs ? "BONNE LECTURE" : "DÉFENSE"}</span><strong>${r.label}</strong><small>${df ? "Épuisé — Prends Souffle" : r.desc}</small><small style="color:var(--gold)">${r.cost > 0 ? "Coût : " + r.cost + " End." : "Récup +" + (-r.cost) + " End."}</small>`;
-      b.disabled = df; b.onclick = () => submitDefense(r); dk.appendChild(b);
-    });
-  }
+  const ai = game.attacker, af = game.fighters[ai];
+  const myTurn = game.mode !== "ONLINE" || (currentUser?.id === (ai === 0 ? game._hostId : game._guestId));
+  const isEscapingSub = game.subThreat && game.subThreat.attacker !== game.attacker;
+
+  bn.className = isEscapingSub ? "phase-banner defense" : "phase-banner";
+  tt.textContent = (game.mode === "AI" && ai === 1) ? `L'IA (${af.name}) joue son tour...` : !myTurn ? `En attente de ${af.name}...` : isEscapingSub ? `🚨 ${af.name} — Sors de la Soumission !` : `${af.name} — Ton Tour`;
+  sbEl.textContent = af.stamina <= 0 ? "⚠️ Épuisé (0% End.) — Reprends ton souffle !" : isEscapingSub ? `L'adversaire verrouille : ${game.subThreat.name} !` : game.subThreat ? `Tu verrouilles : ${game.subThreat.name}` : `Position : ${POS_LABELS[game.position] || game.position}`;
+  bg.textContent = isEscapingSub ? "DÉFENSE" : "TON TOUR";
+  if ((game.mode === "AI" && ai === 1) || !myTurn) return;
+
+  getAttackChoices().forEach(m => {
+    const b = document.createElement("button"), ir = m.cost < 0, pm = m.tags?.includes(af.pref), df = m.cost > 0 && af.stamina <= 0;
+    b.className = `move-card ${ir ? "rec" : m.cat === "SUB" ? "sub" : (m.cat === "SETUP" || m.cat === "SUB_ESC") ? "def" : ""} ${m.illegalGi ? "illegal" : ""}`;
+    b.innerHTML = `<span class="move-tag">${m.catLbl || m.cat}${pm ? " • +8%" : ""}</span><strong>${m.label}</strong><small>${m.illegalGi ? "ILLÉGAL EN GI (DQ)" : df ? "Épuisé — Souffle d'abord" : m.desc}</small><small style="color:var(--cyan)">${m.cost > 0 ? "Coût : " + m.cost + " End." : "Récup +" + (-m.cost) + " End."}</small>`;
+    b.disabled = df; b.onclick = () => submitAttack(m); dk.appendChild(b);
+  });
 }
 
 function triggerSplash(t, c, x, y) {
