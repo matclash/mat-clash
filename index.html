@@ -1,22 +1,3 @@
-
-Fais le même modèle de combat pour les parrties entre amis.
-Pour le tournoi en ligne, je veux aussi que celui-ci puisse être créé et que les amis puissent le rejoindre par après. Donc pas d'office à remplir par de l'IA. Une fois que le tournoi est complet, il peut commencer. Il faut aussi alors un petit podium et des médailles pour les 3 premiers.
-Pour les tournois ça peut être avec 4 combattants, mais alors en mode poule, ou alors avec 8 ou 16 mais en mode élimantion directe.
-11:11 AM
-Voici la mise à jour complète (sans rien à toucher dans Supabase, juste **`index.html` à copier-coller sur GitHub**).
-
-### Nouveautés incluses :
-- **Même combat fluide contre les Amis et contre l'IA :** 1 seul coup par tour chacun (`Toi -> Ton Ami -> Toi -> Ton Ami`), sans menu « Réponse » confus.
-- **Tournois en ligne sans remplissage IA automatique :** Le tournoi reste ouvert aux inscriptions jusqu'à ce qu'il soit **complet**, puis tu peux le lancer *(un petit bouton optionnel permet d'ajouter un bot seulement si tu veux tester)*.
-- **2 formats de Tournois :** **4 combattants en mode Poule** (tout le monde affronte tout le monde + classement live) ou **8 / 16 combattants en Élimination Directe** (avec Petite Finale pour la 3e place).
-- **Podium & Médailles (🥇 Or, 🥈 Argent, 🥉 Bronze)** affichés pour les 3 premiers à la fin du tournoi !
-
-### Mettre à jour sur GitHub :
-1. Clique sur **Copier** dans la boîte ci-dessous.
-2. Sur GitHub (`mat-clash` $\rightarrow$ `index.html`), clique sur **`✏️`** $\rightarrow$ `Ctrl + A` $\rightarrow$ `Backspace` $\rightarrow$ `Ctrl + V` $\rightarrow$ **`Commit changes`**.
-3. Attends ~45 secondes et actualise (`Ctrl + Shift + R`).
-
-```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
